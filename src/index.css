@@ -15,28 +15,28 @@
   }
 
   html {
-    background-color: #0d2f7a;
+    background-color: #0f1d2e;
     color: #ffffff;
-    font-family: 'Figtree', sans-serif;
+    font-family: 'Barlow', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background-color: #bae6fd;
-    color: #0a2254;
+    background-color: #f4b41a;
+    color: #0f1d2e;
   }
 
   a,
   button,
   input {
-    outline-color: #93c5fd;
+    outline-color: #f4b41a;
   }
 }
 
 .font-display {
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Archivo', sans-serif;
 }
 
 .font-mono-num {
@@ -44,19 +44,40 @@
   font-variant-numeric: tabular-nums;
 }
 
-.hetmas-canvas {
-  background:
-    radial-gradient(68% 62% at 88% 8%, rgba(125, 211, 252, 0.32) 0%, rgba(125, 211, 252, 0) 64%),
-    radial-gradient(55% 58% at 10% 94%, rgba(7, 24, 62, 0.42) 0%, rgba(7, 24, 62, 0) 66%),
-    linear-gradient(155deg, #0d2f7a 0%, #154cc0 50%, #2a78e4 100%);
+/* Cool structural steel / architectural blueprint ground */
+.hetmas-blueprint-canvas {
+  background-color: #0f1d2e;
+  background-image:
+    radial-gradient(64% 58% at 86% 10%, rgba(71, 133, 199, 0.24) 0%, rgba(71, 133, 199, 0) 64%),
+    radial-gradient(52% 54% at 12% 92%, rgba(8, 16, 26, 0.52) 0%, rgba(8, 16, 26, 0) 68%),
+    linear-gradient(155deg, #0e1b2b 0%, #15283f 52%, #1c3552 100%);
+}
+
+/* Precision architectural drafting grid layered on blueprint ground */
+.hetmas-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(190, 218, 248, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(190, 218, 248, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Crisp 6px architectural hazard-stripe bar for the spec sheet header */
+.hetmas-hazard-bar {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #f4b41a 0px,
+    #f4b41a 10px,
+    #132234 10px,
+    #132234 20px
+  );
 }
 
 .hetmas-watermark-mask {
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 35%, transparent 94%);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 35%, transparent 94%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 32%, transparent 92%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 32%, transparent 92%);
 }
 
-/* Authored single entrance moment (starts visible-adjacent, smooth expo settle) */
+/* Single authored entrance moment */
 @keyframes stageReveal {
   from {
     opacity: 0;
@@ -69,7 +90,7 @@
 }
 
 .animate-stage-reveal {
-  animation: stageReveal 520ms var(--ease-out-expo) both;
+  animation: stageReveal 500ms var(--ease-out-expo) both;
 }
 
 .animate-stage-delay-1 {
@@ -80,7 +101,7 @@
   animation-delay: 130ms;
 }
 
-/* Subtle live progress sheen */
+/* Subtle progress bar sheen */
 @keyframes progressSheen {
   0% {
     transform: translateX(-100%);
@@ -94,19 +115,19 @@
   content: '';
   position: absolute;
   inset: 0;
-  width: 42%;
+  width: 40%;
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0.42) 50%,
     rgba(255, 255, 255, 0) 100%
   );
-  animation: progressSheen 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation: progressSheen 3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 /* Tactile button press and pointer-gated hover lift */
 .pressable {
-  transition: transform 160ms var(--ease-out-expo), background-color 180ms ease, color 180ms ease, box-shadow 200ms ease, opacity 180ms ease;
+  transition: transform 160ms var(--ease-out-expo), background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 200ms ease, opacity 180ms ease;
 }
 
 .pressable:active {
