@@ -15,7 +15,7 @@
   }
 
   html {
-    background-color: #0f1d2e;
+    background-color: #0e1d30;
     color: #ffffff;
     font-family: 'Barlow', sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -25,7 +25,7 @@
 
   ::selection {
     background-color: #f4b41a;
-    color: #0f1d2e;
+    color: #0e1d30;
   }
 
   a,
@@ -44,31 +44,31 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Cool structural steel / architectural blueprint ground */
+/* Deep corporate engineering blue ground inspired by Hetmas Company Profile (#1F4E79) */
 .hetmas-blueprint-canvas {
-  background-color: #0f1d2e;
+  background-color: #0e1d30;
   background-image:
-    radial-gradient(64% 58% at 86% 10%, rgba(71, 133, 199, 0.24) 0%, rgba(71, 133, 199, 0) 64%),
-    radial-gradient(52% 54% at 12% 92%, rgba(8, 16, 26, 0.52) 0%, rgba(8, 16, 26, 0) 68%),
-    linear-gradient(155deg, #0e1b2b 0%, #15283f 52%, #1c3552 100%);
+    radial-gradient(62% 58% at 86% 8%, rgba(56, 125, 194, 0.28) 0%, rgba(56, 125, 194, 0) 64%),
+    radial-gradient(50% 54% at 10% 92%, rgba(7, 15, 26, 0.56) 0%, rgba(7, 15, 26, 0) 68%),
+    linear-gradient(155deg, #0d1c2e 0%, #163457 52%, #1f4e79 100%);
 }
 
-/* Precision architectural drafting grid layered on blueprint ground */
+/* Precision architectural drafting grid layered over the blueprint ground */
 .hetmas-blueprint-grid {
   background-image:
-    linear-gradient(to right, rgba(190, 218, 248, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(190, 218, 248, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgba(203, 224, 246, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(203, 224, 246, 0.055) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
-/* Crisp 6px architectural hazard-stripe bar for the spec sheet header */
+/* Crisp 6px architectural hazard-stripe bar for the capabilities spec sheet */
 .hetmas-hazard-bar {
   background-image: repeating-linear-gradient(
     -45deg,
     #f4b41a 0px,
     #f4b41a 10px,
-    #132234 10px,
-    #132234 20px
+    #13263d 10px,
+    #13263d 20px
   );
 }
 

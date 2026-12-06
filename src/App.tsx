@@ -9,7 +9,9 @@ import {
   HardHat,
   Loader2,
   Mail,
+  MapPin,
   Menu,
+  Phone,
   X,
 } from 'lucide-react';
 
@@ -23,38 +25,38 @@ interface Milestone {
 
 const MILESTONES: Milestone[] = [
   {
-    id: 'blueprint',
-    title: 'Site Survey & Blueprint',
+    id: 'plan',
+    title: 'Site Plan & Structure',
     state: 'done',
-    stateLabel: 'Complete',
-    detail: 'Brand structure, site map, and technical architecture approved.',
+    stateLabel: 'Done',
+    detail: 'Company profile, page architecture, and navigation finalized.',
   },
   {
-    id: 'framework',
-    title: 'Structural Framework',
-    state: 'done',
-    stateLabel: 'Complete',
-    detail: 'Design system, blueprint grid, and responsive layout built.',
-  },
-  {
-    id: 'fitout',
-    title: 'Interior Fit-Out',
+    id: 'design',
+    title: 'Brand & UI Design',
     state: 'active',
-    stateLabel: 'Active',
-    detail: 'Assembling project showcase, service pages, and inquiry flows.',
+    stateLabel: 'In progress',
+    detail: 'Crafting the engineering visual system and responsive page layouts.',
   },
   {
-    id: 'handover',
-    title: 'Inspection & Handover',
+    id: 'pages',
+    title: 'Service & Project Pages',
     state: 'upcoming',
-    stateLabel: 'Next',
-    detail: 'Final quality inspection, performance checks, and public launch.',
+    stateLabel: 'Up next',
+    detail: 'Building engineering, SMPP, oil & gas, HSEQ, and logistics pages.',
+  },
+  {
+    id: 'launch',
+    title: 'Testing & Launch',
+    state: 'upcoming',
+    stateLabel: 'Up next',
+    detail: 'Final cross-device checks and going live at www.hetmas.com.',
   },
 ];
 
 const NAV_ACTIONS = [
   { id: 'overview', label: 'Overview' },
-  { id: 'schedule', label: 'Site Schedule' },
+  { id: 'progress', label: 'Build Progress' },
   { id: 'notify', label: 'Get Notified' },
 ] as const;
 
@@ -62,8 +64,8 @@ type NavActionId = (typeof NAV_ACTIONS)[number]['id'];
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeMilestoneId, setActiveMilestoneId] = useState<string>('fitout');
-  const [highlightSchedule, setHighlightSchedule] = useState(false);
+  const [activeMilestoneId, setActiveMilestoneId] = useState<string>('design');
+  const [highlightProgress, setHighlightProgress] = useState(false);
 
   const [email, setEmail] = useState('');
   const [submittedEmail, setSubmittedEmail] = useState('');
@@ -72,10 +74,10 @@ export default function App() {
   const [copied, setCopied] = useState(false);
 
   const emailInputRef = useRef<HTMLInputElement>(null);
-  const schedulePanelRef = useRef<HTMLElement>(null);
+  const progressPanelRef = useRef<HTMLElement>(null);
 
   const activeMilestone =
-    MILESTONES.find((m) => m.id === activeMilestoneId) ?? MILESTONES[2];
+  MILESTONES.find((m) => m.id === activeMilestoneId) ?? MILESTONES[1];
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
@@ -92,10 +94,10 @@ export default function App() {
   }, [menuOpen]);
 
   useEffect(() => {
-    if (!highlightSchedule) return;
-    const timer = window.setTimeout(() => setHighlightSchedule(false), 900);
+    if (!highlightProgress) return;
+    const timer = window.setTimeout(() => setHighlightProgress(false), 900);
     return () => window.clearTimeout(timer);
-  }, [highlightSchedule]);
+  }, [highlightProgress]);
 
   useEffect(() => {
     if (!copied) return;
@@ -112,9 +114,9 @@ export default function App() {
       window.setTimeout(() => emailInputRef.current?.focus(), 60);
       return;
     }
-    if (id === 'schedule') {
-      setHighlightSchedule(true);
-      schedulePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (id === 'progress') {
+      setHighlightProgress(true);
+      progressPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -124,7 +126,7 @@ export default function App() {
     e.preventDefault();
     const cleaned = email.trim();
     if (!cleaned || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
-      setFormError('Enter a valid email address so we can send your launch note.');
+      setFormError('Enter a valid email address so we can send your launch notice.');
       emailInputRef.current?.focus();
       return;
     }
@@ -162,7 +164,7 @@ export default function App() {
         className="hetmas-watermark-mask pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden"
       >
         <span
-          className="font-display font-extrabold text-white/[0.05] tracking-[-0.04em] leading-none whitespace-nowrap"
+          className="font-display font-extrabold text-white/[0.045] tracking-[-0.04em] leading-none whitespace-nowrap"
           style={{
             fontSize: 'clamp(190px, 31vw, 520px)',
             transform: 'translateY(-4%)',
@@ -180,9 +182,14 @@ export default function App() {
             e.preventDefault();
             handleNavAction('overview');
           }}
-          className="font-display text-white font-extrabold text-[22px] tracking-[0.04em] uppercase rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+          className="inline-flex items-baseline gap-2.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
         >
-          Hetmas
+          <span className="font-display text-white font-extrabold text-[22px] tracking-[0.04em] uppercase">
+            Hetmas
+          </span>
+          <span className="hidden sm:inline text-xs font-medium tracking-[0.12em] uppercase text-[#A9C4DF]">
+            Company Limited
+          </span>
         </a>
 
         <div className="flex items-center gap-2">
@@ -192,7 +199,7 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => handleNavAction(item.id)}
-                className="pressable px-4 py-1.5 rounded-lg text-sm font-medium text-[#D6E4F2] hover:text-white bg-white/5 hover:bg-white/15 border border-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="pressable px-4 py-1.5 rounded-lg text-sm font-medium text-[#D6E6F5] hover:text-white bg-white/5 hover:bg-white/15 border border-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {item.label}
               </button>
@@ -204,7 +211,7 @@ export default function App() {
             onClick={() => setMenuOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={menuOpen}
-            className="pressable hover-lift inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] text-[#0F1D2E] text-sm font-bold shadow-[0_10px_24px_-8px_rgba(6,13,22,0.55)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="pressable hover-lift inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] text-[#0E1D30] text-sm font-bold shadow-[0_10px_24px_-8px_rgba(6,13,22,0.55)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <Menu className="w-4 h-4 stroke-[2.25]" />
             <span className="hidden sm:inline">Menu</span>
@@ -217,28 +224,28 @@ export default function App() {
         <div className="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Hero Column */}
           <section className="lg:col-span-7 animate-stage-reveal">
-            <h1 className="font-display font-extrabold text-white text-[clamp(2.5rem,5.2vw,4.75rem)] leading-[0.98] tracking-[-0.03em] [text-wrap:balance]">
-              Hetmas is under construction.
+            <h1 className="font-display font-extrabold text-white text-[clamp(2.4rem,5vw,4.5rem)] leading-[0.98] tracking-[-0.03em] [text-wrap:balance]">
+              Our new website is under construction.
             </h1>
 
-            <p className="mt-5 text-[#C3D5E8] text-base sm:text-lg leading-relaxed max-w-[44ch]">
-              We build enduring spaces — and right now, we&apos;re constructing our new digital
-              home. Leave your email and we&apos;ll send a single notice the day we open.
+            <p className="mt-5 text-[#C7DCEF] text-base sm:text-lg leading-relaxed max-w-[44ch]">
+              Hetmas Company Limited  engineering, construction, industrial support, and logistics
+              in Atuabo, Ghana. We remain in full operation while our new site is being built.
             </p>
 
             {/* Launch Notify Form */}
-            <div className="mt-8 max-w-[470px] animate-stage-reveal animate-stage-delay-1">
+            <div className="mt-7 max-w-[470px] animate-stage-reveal animate-stage-delay-1">
               {formState === 'submitted' ? (
                 <div
                   role="status"
                   aria-live="polite"
-                  className="bg-[#F8F9FA] text-[#111C28] rounded-xl px-5 py-4 shadow-[0_24px_56px_-14px_rgba(6,13,22,0.55)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="bg-[#F8F9FA] text-[#101D2C] rounded-xl px-5 py-4 shadow-[0_24px_56px_-14px_rgba(6,13,22,0.55)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="flex items-start sm:items-center gap-3 min-w-0">
-                    <CheckCircle2 className="w-5 h-5 text-[#1B4B82] shrink-0 mt-0.5 sm:mt-0" />
-                    <p className="text-sm font-medium text-[#111C28] leading-snug truncate">
+                    <CheckCircle2 className="w-5 h-5 text-[#1F4E79] shrink-0 mt-0.5 sm:mt-0" />
+                    <p className="text-sm font-medium text-[#101D2C] leading-snug truncate">
                       You&apos;re on the list —{' '}
-                      <span className="text-[#1B4B82] font-semibold">{submittedEmail}</span>
+                      <span className="text-[#1F4E79] font-semibold">{submittedEmail}</span>
                     </p>
                   </div>
                   <button
@@ -247,7 +254,7 @@ export default function App() {
                       setFormState('idle');
                       window.setTimeout(() => emailInputRef.current?.focus(), 40);
                     }}
-                    className="pressable text-xs font-semibold text-[#1B4B82] hover:text-[#0F1D2E] underline underline-offset-4 shrink-0 self-start sm:self-center"
+                    className="pressable text-xs font-semibold text-[#1F4E79] hover:text-[#0E1D30] underline underline-offset-4 shrink-0 self-start sm:self-center"
                   >
                     Add another
                   </button>
@@ -255,11 +262,11 @@ export default function App() {
               ) : (
                 <form onSubmit={handleNotifySubmit} noValidate>
                   <label htmlFor="notify-email" className="sr-only">
-                    Email address for launch notification
+                    Email address for website launch notification
                   </label>
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-1.5 bg-[#F8F9FA] rounded-xl shadow-[0_24px_56px_-14px_rgba(6,13,22,0.55)] focus-within:ring-2 focus-within:ring-[#F4B41A] transition-shadow duration-200">
                     <div className="flex items-center gap-2.5 flex-1 min-w-0 pl-3.5 pr-2 py-2 sm:py-0">
-                      <Mail className="w-4 h-4 text-[#4E6073] shrink-0" aria-hidden="true" />
+                      <Mail className="w-4 h-4 text-[#4B6075] shrink-0" aria-hidden="true" />
                       <input
                         ref={emailInputRef}
                         id="notify-email"
@@ -270,16 +277,16 @@ export default function App() {
                           setEmail(e.target.value);
                           if (formError) setFormError(null);
                         }}
-                        placeholder="you@example.com"
+                        placeholder="you@company.com"
                         aria-invalid={Boolean(formError)}
                         aria-describedby={formError ? 'notify-email-error' : undefined}
-                        className="w-full min-w-0 bg-transparent text-[15px] text-[#111C28] placeholder:text-[#4E6073]/80 caret-[#1B4B82] focus:outline-none"
+                        className="w-full min-w-0 bg-transparent text-[15px] text-[#101D2C] placeholder:text-[#4B6075]/80 caret-[#1F4E79] focus:outline-none"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={formState === 'submitting'}
-                      className="pressable hover-lift inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] disabled:opacity-75 text-[#0F1D2E] text-sm font-bold shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                      className="pressable hover-lift inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] disabled:opacity-75 text-[#0E1D30] text-sm font-bold shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
                       {formState === 'submitting' ? (
                         <>
@@ -295,7 +302,7 @@ export default function App() {
                     </button>
                   </div>
 
-                  {formError ? (
+                  {formError && (
                     <p
                       id="notify-email-error"
                       role="alert"
@@ -303,57 +310,74 @@ export default function App() {
                     >
                       {formError}
                     </p>
-                  ) : (
-                    <p className="mt-3 text-xs text-[#9BB4CE] pl-1">
-                      One launch notice only. No spam, no newsletters.
-                    </p>
                   )}
                 </form>
               )}
+
+              {/* Compact Contact Row */}
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#DCEAF7]">
+                <a
+                  href="tel:+233244207992"
+                  className="inline-flex items-center gap-1.5 hover:text-[#F4B41A] transition-colors font-medium"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#F4B41A]" aria-hidden="true" />
+                  <span className="font-mono-num">0244 207 992</span>
+                </a>
+                <a
+                  href="mailto:info@hetmas.com"
+                  className="inline-flex items-center gap-1.5 hover:text-[#F4B41A] transition-colors font-medium"
+                >
+                  <Mail className="w-3.5 h-3.5 text-[#F4B41A]" aria-hidden="true" />
+                  <span>info@hetmas.com</span>
+                </a>
+                <span className="inline-flex items-center gap-1.5 text-[#A9C4DF]">
+                  <MapPin className="w-3.5 h-3.5 text-[#F4B41A]" aria-hidden="true" />
+                  <span>Atuabo, Ghana</span>
+                </span>
+              </div>
             </div>
           </section>
 
-          {/* Right Companion Architectural Site Schedule Sheet */}
+          {/* Right Companion Website Build Progress Sheet */}
           <aside
-            ref={schedulePanelRef}
-            aria-label="Site build schedule"
-            className={`lg:col-span-5 animate-stage-reveal animate-stage-delay-2 bg-[#F8F9FA] text-[#111C28] rounded-xl overflow-hidden shadow-[0_32px_72px_-16px_rgba(6,13,22,0.6)] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-              highlightSchedule ? 'scale-[1.015]' : 'scale-100'
-            }`}
+            ref={progressPanelRef}
+            aria-label="Website build progress"
+            className={`lg:col-span-5 animate-stage-reveal animate-stage-delay-2 bg-[#F8F9FA] text-[#101D2C] rounded-xl overflow-hidden shadow-[0_32px_72px_-16px_rgba(6,13,22,0.62)] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${highlightProgress ? 'scale-[1.015]' : 'scale-100'
+              }`}
           >
             {/* Precision 6px Construction Hazard Accent Strip */}
             <div className="hetmas-hazard-bar h-1.5 w-full" aria-hidden="true" />
 
             <div className="p-6 sm:p-7">
-              {/* Sheet Header */}
+              {/* Header */}
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="font-display font-bold text-xl tracking-[-0.02em] text-[#111C28]">
-                    Site Schedule
+                  <h2 className="font-display font-bold text-xl tracking-[-0.02em] text-[#101D2C]">
+                    Website Build
                   </h2>
-                  <p className="mt-1 text-xs font-medium text-[#4E6073]">
-                    Phase 3 of 4 — Active construction
+                  <p className="mt-1 text-xs font-medium text-[#4B6075]">
+                    Phase 2 of 4 — In progress
                   </p>
                 </div>
 
-                <span className="font-mono-num text-sm font-semibold text-[#111C28] bg-[#FEF3C7] px-2.5 py-1 rounded-md">
-                  72%
+                <span className="font-mono-num text-sm font-semibold text-[#101D2C] bg-[#FEF3C7] px-2.5 py-1 rounded-md">
+                  25%
                 </span>
               </div>
 
-              {/* Structural Progress Bar */}
+              {/* Progress Bar */}
               <div
                 role="progressbar"
-                aria-valuenow={72}
+                aria-valuenow={25}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-label="Overall site completion"
-                className="mt-5 h-2.5 w-full rounded-sm bg-[#E4E9EF] overflow-hidden"
+                aria-label="Overall website build completion"
+                className="mt-5 h-2.5 w-full rounded-sm bg-[#E4EBF2] overflow-hidden"
               >
-                <div className="progress-sheen relative h-full w-[72%] rounded-sm bg-[#F4B41A] overflow-hidden" />
+                <div className="progress-sheen relative h-full w-[25%] rounded-sm bg-[#F4B41A] overflow-hidden" />
               </div>
 
-              {/* Interactive Construction Milestones */}
+              {/* Interactive Build Milestones */}
               <div className="mt-6 space-y-1.5" role="list">
                 {MILESTONES.map((milestone) => {
                   const isSelected = milestone.id === activeMilestone.id;
@@ -363,16 +387,15 @@ export default function App() {
                       type="button"
                       onClick={() => setActiveMilestoneId(milestone.id)}
                       aria-pressed={isSelected}
-                      className={`pressable w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1B4B82] ${
-                        isSelected
-                          ? 'bg-[#E9EFF6] text-[#111C28]'
-                          : 'bg-transparent hover:bg-[#EFF4F9] text-[#111C28]/85'
-                      }`}
+                      className={`pressable w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1F4E79] ${isSelected
+                          ? 'bg-[#E9F0F8] text-[#101D2C]'
+                          : 'bg-transparent hover:bg-[#EFF4FA] text-[#101D2C]/85'
+                        }`}
                     >
                       <span className="flex items-center gap-3 min-w-0">
                         {milestone.state === 'done' && (
                           <span
-                            className="w-5 h-5 rounded-md bg-[#1B4B82]/10 text-[#1B4B82] flex items-center justify-center shrink-0"
+                            className="w-5 h-5 rounded-md bg-[#1F4E79]/10 text-[#1F4E79] flex items-center justify-center shrink-0"
                             aria-hidden="true"
                           >
                             <Check className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -388,23 +411,22 @@ export default function App() {
                         )}
                         {milestone.state === 'upcoming' && (
                           <Circle
-                            className="w-5 h-5 text-[#BAC7D6] shrink-0"
+                            className="w-5 h-5 text-[#B8C7D9] shrink-0"
                             aria-hidden="true"
                           />
                         )}
-                        <span className="text-sm font-semibold text-[#111C28] truncate">
+                        <span className="text-sm font-semibold text-[#101D2C] truncate">
                           {milestone.title}
                         </span>
                       </span>
 
                       <span
-                        className={`text-xs font-semibold shrink-0 ${
-                          milestone.state === 'active'
+                        className={`text-xs font-semibold shrink-0 ${milestone.state === 'active'
                             ? 'text-[#926200]'
                             : milestone.state === 'done'
-                              ? 'text-[#1B4B82]'
+                              ? 'text-[#1F4E79]'
                               : 'text-[#5A6D80]'
-                        }`}
+                          }`}
                       >
                         {milestone.stateLabel}
                       </span>
@@ -413,20 +435,20 @@ export default function App() {
                 })}
               </div>
 
-              {/* Active Phase Note & Copy Link */}
-              <div className="mt-5 pt-4 border-t border-[#DDE4EC] flex items-end justify-between gap-4">
-                <p className="text-xs sm:text-[13px] text-[#4E6073] leading-relaxed">
+              {/* Active Milestone Note & Share */}
+              <div className="mt-5 pt-4 border-t border-[#DDE5EE] flex items-end justify-between gap-4">
+                <p className="text-xs sm:text-[13px] text-[#4B6075] leading-relaxed">
                   {activeMilestone.detail}
                 </p>
 
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  className="pressable inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E9EFF6] hover:bg-[#DCE5F0] text-[#111C28] text-xs font-semibold shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1B4B82]"
+                  className="pressable inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E9F0F8] hover:bg-[#DCE7F4] text-[#101D2C] text-xs font-semibold shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1F4E79]"
                 >
                   {copied ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#1B4B82]" />
+                      <Check className="w-3.5 h-3.5 text-[#1F4E79]" />
                       <span>Copied</span>
                     </>
                   ) : (
@@ -443,42 +465,42 @@ export default function App() {
       </main>
 
       {/* Footer Strip */}
-      <footer className="relative z-20 px-5 sm:px-8 md:px-12 py-4 sm:py-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#A8BFD6]">
-        <span>© {new Date().getFullYear()} Hetmas Construction</span>
-        <span className="font-mono-num text-xs tracking-wide uppercase text-[#9BB4CE]">
-          Launching Soon
-        </span>
+      <footer className="relative z-20 px-5 sm:px-8 md:px-12 py-4 sm:py-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#A9C4DF]">
+        <span>© {new Date().getFullYear()} Hetmas Company Limited · Est. 2019</span>
+        <span className="font-mono-num text-xs text-[#9BB8D4]">www.hetmas.com</span>
       </footer>
 
       {/* Slide-in Menu Overlay */}
       <div
         aria-hidden={!menuOpen}
-        className={`fixed inset-0 z-50 transition-[visibility] duration-300 ${
-          menuOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
-        }`}
+        className={`fixed inset-0 z-50 transition-[visibility] duration-300 ${menuOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
+          }`}
       >
         {/* Backdrop */}
         <div
           onClick={() => setMenuOpen(false)}
-          className={`absolute inset-0 bg-[#07101B]/60 backdrop-blur-sm transition-opacity duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-            menuOpen ? 'opacity-100' : 'opacity-0'
-          }`}
+          className={`absolute inset-0 bg-[#07101B]/60 backdrop-blur-sm transition-opacity duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${menuOpen ? 'opacity-100' : 'opacity-0'
+            }`}
         />
 
         {/* Slide-in Blueprint Steel Panel */}
         <aside
           aria-label="Mobile Navigation"
-          className={`absolute top-0 right-0 h-full w-full sm:w-[360px] border-l border-white/10 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] shadow-2xl ${
-            menuOpen ? 'translate-x-0' : 'translate-x-full'
-          }`}
+          className={`absolute top-0 right-0 h-full w-full sm:w-[360px] border-l border-white/10 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] shadow-2xl flex flex-col ${menuOpen ? 'translate-x-0' : 'translate-x-full'
+            }`}
           style={{
-            background: 'linear-gradient(155deg, #0D1826 0%, #172B42 100%)',
+            background: 'linear-gradient(155deg, #0D1C2E 0%, #17365B 100%)',
           }}
         >
           <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
-            <span className="font-display text-white font-extrabold text-[22px] tracking-[0.04em] uppercase">
-              Hetmas
-            </span>
+            <div>
+              <span className="font-display text-white font-extrabold text-[22px] tracking-[0.04em] uppercase block leading-none">
+                Hetmas
+              </span>
+              <span className="text-[11px] uppercase tracking-[0.12em] text-[#9BB8D4] mt-1 block">
+                Company Limited
+              </span>
+            </div>
 
             <button
               type="button"
@@ -499,27 +521,46 @@ export default function App() {
                 style={{
                   transitionDelay: menuOpen ? `${80 + i * 45}ms` : '0ms',
                 }}
-                className={`pressable w-full text-left px-5 py-4 text-base font-semibold text-white rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 transition-[opacity,transform,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                  menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
-                }`}
+                className={`pressable w-full text-left px-5 py-4 text-base font-semibold text-white rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 transition-[opacity,transform,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
+                  }`}
               >
                 {item.label}
               </button>
             ))}
           </nav>
 
+          {/* Compact Contact Info */}
+          <div className="px-6 pt-6 mt-2 space-y-2.5 text-sm text-[#C7DCEF]">
+            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#9BB8D4]">
+              Atuabo, Western Region, Ghana
+            </p>
+            <a
+              href="tel:+233244207992"
+              className="flex items-center gap-2 text-white hover:text-[#F4B41A] transition-colors font-medium"
+            >
+              <Phone className="w-4 h-4 text-[#F4B41A]" aria-hidden="true" />
+              <span className="font-mono-num">0244 207 992</span>
+            </a>
+            <a
+              href="mailto:info@hetmas.com"
+              className="flex items-center gap-2 text-white hover:text-[#F4B41A] transition-colors font-medium"
+            >
+              <Mail className="w-4 h-4 text-[#F4B41A]" aria-hidden="true" />
+              <span>info@hetmas.com</span>
+            </a>
+          </div>
+
           <div
             style={{
               transitionDelay: menuOpen ? '220ms' : '0ms',
             }}
-            className={`absolute bottom-0 left-0 right-0 p-6 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-              menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
-            }`}
+            className={`mt-auto p-6 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
+              }`}
           >
             <button
               type="button"
               onClick={() => handleNavAction('notify')}
-              className="pressable hover-lift w-full py-3.5 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] text-[#0F1D2E] font-bold text-sm inline-flex items-center justify-center gap-2 shadow-lg"
+              className="pressable hover-lift w-full py-3.5 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] text-[#0E1D30] font-bold text-sm inline-flex items-center justify-center gap-2 shadow-lg"
             >
               <Bell className="w-4 h-4 stroke-[2.25]" />
               <span>Notify Me at Launch</span>
