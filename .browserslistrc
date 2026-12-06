@@ -1,0 +1,9 @@
+defaults
+Android >= 5
+Chrome >= 49
+ChromeAndroid >= 49
+iOS >= 10
+Safari >= 10
+Samsung >= 5
+Firefox >= 52
+Edge >= 16

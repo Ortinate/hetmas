@@ -2,11 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-}
-
 @layer base {
   * {
     margin: 0;
@@ -17,10 +12,38 @@
   html {
     background-color: #0e1d30;
     color: #ffffff;
-    font-family: 'Barlow', sans-serif;
+    font-family: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    background-color: #0e1d30;
+    color: #ffffff;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role='button'] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px;
   }
 
   ::selection {
@@ -28,20 +51,87 @@
     color: #0e1d30;
   }
 
-  a,
-  button,
-  input {
+  a:focus,
+  button:focus,
+  input:focus {
     outline-color: #f4b41a;
   }
 }
 
 .font-display {
-  font-family: 'Archivo', sans-serif;
+  font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
 .font-mono-num {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
+}
+
+/* Viewport height with 100vh fallback before svh/dvh for old Android & iOS */
+.hetmas-shell {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+@media (min-width: 1024px) {
+  .hetmas-shell {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+
+/* Safe-area padding with static fallbacks for older browsers without env() */
+.hetmas-header-safe {
+  padding-top: 1.25rem;
+  padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));
+}
+
+.hetmas-footer-safe {
+  padding-bottom: 1.25rem;
+  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.hetmas-drawer-bottom-safe {
+  padding-bottom: 1.5rem;
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Fluid typography with static fallbacks for Android 5-9 (Chrome < 79 lacks clamp()) */
+.hetmas-hero-title {
+  font-size: 2.35rem;
+  font-size: clamp(2.35rem, 5vw, 4.5rem);
+  line-height: 1.02;
+}
+
+@media (min-width: 640px) {
+  .hetmas-hero-title {
+    font-size: 3.25rem;
+    font-size: clamp(2.35rem, 5vw, 4.5rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .hetmas-hero-title {
+    font-size: 4.25rem;
+    font-size: clamp(2.35rem, 5vw, 4.5rem);
+    line-height: 0.98;
+  }
+}
+
+.hetmas-watermark-text {
+  font-size: 190px;
+  font-size: clamp(190px, 31vw, 520px);
+  color: rgba(255, 255, 255, 0.045);
+  -webkit-transform: translateY(-4%);
+  transform: translateY(-4%);
+}
+
+@media (min-width: 768px) {
+  .hetmas-watermark-text {
+    font-size: 340px;
+    font-size: clamp(190px, 31vw, 520px);
+  }
 }
 
 /* Deep corporate engineering blue ground inspired by Hetmas Company Profile (#1F4E79) */
@@ -61,8 +151,9 @@
   background-size: 64px 64px;
 }
 
-/* Crisp 6px architectural hazard-stripe bar for the capabilities spec sheet */
+/* Crisp 6px architectural hazard-stripe bar for the progress sheet */
 .hetmas-hazard-bar {
+  background-color: #f4b41a;
   background-image: repeating-linear-gradient(
     -45deg,
     #f4b41a 0px,
@@ -77,36 +168,55 @@
   -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 32%, transparent 92%);
 }
 
+.hetmas-drawer-backdrop {
+  background-color: rgba(7, 16, 27, 0.72);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.hetmas-drawer-panel {
+  background-color: #0d1c2e;
+  background-image: linear-gradient(155deg, #0d1c2e 0%, #17365b 100%);
+  overscroll-behavior: contain;
+}
+
 /* Single authored entrance moment */
 @keyframes stageReveal {
   from {
     opacity: 0;
+    -webkit-transform: translateY(14px) scale(0.985);
     transform: translateY(14px) scale(0.985);
   }
   to {
     opacity: 1;
+    -webkit-transform: translateY(0) scale(1);
     transform: translateY(0) scale(1);
   }
 }
 
 .animate-stage-reveal {
-  animation: stageReveal 500ms var(--ease-out-expo) both;
+  -webkit-animation: stageReveal 500ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: stageReveal 500ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 .animate-stage-delay-1 {
+  -webkit-animation-delay: 65ms;
   animation-delay: 65ms;
 }
 
 .animate-stage-delay-2 {
+  -webkit-animation-delay: 130ms;
   animation-delay: 130ms;
 }
 
 /* Subtle progress bar sheen */
 @keyframes progressSheen {
   0% {
+    -webkit-transform: translateX(-100%);
     transform: translateX(-100%);
   }
   100% {
+    -webkit-transform: translateX(260%);
     transform: translateX(260%);
   }
 }
@@ -114,40 +224,50 @@
 .progress-sheen::after {
   content: '';
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 40%;
-  background: linear-gradient(
+  background-image: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
     rgba(255, 255, 255, 0.42) 50%,
     rgba(255, 255, 255, 0) 100%
   );
+  -webkit-animation: progressSheen 3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   animation: progressSheen 3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 /* Tactile button press and pointer-gated hover lift */
 .pressable {
-  transition: transform 160ms var(--ease-out-expo), background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 200ms ease, opacity 180ms ease;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms ease,
+    color 180ms ease, border-color 180ms ease, box-shadow 200ms ease, opacity 180ms ease;
 }
 
 .pressable:active {
+  -webkit-transform: scale(0.97);
   transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .hover-lift:hover {
+    -webkit-transform: translateY(-1px);
     transform: translateY(-1px);
   }
   .hover-lift:active {
+    -webkit-transform: scale(0.97);
     transform: scale(0.97);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-stage-reveal {
+    -webkit-animation: none;
     animation: none;
   }
   .progress-sheen::after {
+    -webkit-animation: none;
     animation: none;
     display: none;
   }
@@ -157,6 +277,7 @@
   }
   .pressable:active,
   .hover-lift:hover {
+    -webkit-transform: none;
     transform: none;
   }
 }
