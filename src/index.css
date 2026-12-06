@@ -2,15 +2,131 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+:root {
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-body {
-  font-family: 'Inter', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow: hidden;
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    background-color: #0d2f7a;
+    color: #ffffff;
+    font-family: 'Figtree', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: #bae6fd;
+    color: #0a2254;
+  }
+
+  a,
+  button,
+  input {
+    outline-color: #93c5fd;
+  }
+}
+
+.hetmas-canvas {
+  background:
+    radial-gradient(68% 62% at 88% 8%, rgba(125, 211, 252, 0.32) 0%, rgba(125, 211, 252, 0) 64%),
+    radial-gradient(55% 58% at 10% 94%, rgba(7, 24, 62, 0.42) 0%, rgba(7, 24, 62, 0) 66%),
+    linear-gradient(155deg, #0d2f7a 0%, #154cc0 50%, #2a78e4 100%);
+}
+
+.hetmas-watermark-mask {
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 35%, transparent 94%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 35%, transparent 94%);
+}
+
+/* Authored single entrance moment (starts visible-adjacent, smooth expo settle) */
+@keyframes stageReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-stage-reveal {
+  animation: stageReveal 520ms var(--ease-out-expo) both;
+}
+
+.animate-stage-delay-1 {
+  animation-delay: 65ms;
+}
+
+.animate-stage-delay-2 {
+  animation-delay: 130ms;
+}
+
+/* Subtle live progress sheen */
+@keyframes progressSheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.progress-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: progressSheen 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Tactile button press and pointer-gated hover lift */
+.pressable {
+  transition: transform 160ms var(--ease-out-expo), background-color 180ms ease, color 180ms ease, box-shadow 200ms ease, opacity 180ms ease;
+}
+
+.pressable:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift:hover {
+    transform: translateY(-1px);
+  }
+  .hover-lift:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-stage-reveal {
+    animation: none;
+  }
+  .progress-sheen::after {
+    animation: none;
+    display: none;
+  }
+  .pressable,
+  .hover-lift {
+    transition: opacity 160ms ease, background-color 160ms ease, color 160ms ease;
+  }
+  .pressable:active,
+  .hover-lift:hover {
+    transform: none;
+  }
 }
