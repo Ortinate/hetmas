@@ -173,17 +173,9 @@ export default function App() {
             e.preventDefault();
             handleNavAction('overview');
           }}
-          className="inline-flex items-center gap-2.5 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+          className="font-display text-white font-extrabold text-[22px] tracking-[-0.03em] rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
         >
-          <span className="grid grid-cols-2 gap-[3px]" aria-hidden="true">
-            <span className="w-2.5 h-2.5 rounded-full bg-white" />
-            <span className="w-2.5 h-2.5 rounded-full bg-white/85" />
-            <span className="w-2.5 h-2.5 rounded-full bg-white/85" />
-            <span className="w-2.5 h-2.5 rounded-full bg-glacier" />
-          </span>
-          <span className="font-display text-white font-bold text-xl tracking-[-0.02em]">
-            Hetmas
-          </span>
+          Hetmas
         </a>
 
         <div className="flex items-center gap-2">
@@ -205,7 +197,7 @@ export default function App() {
             onClick={() => setMenuOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={menuOpen}
-            className="pressable hover-lift inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-cobalt-900 hover:bg-cobalt-950 text-white text-sm font-semibold shadow-[0_10px_24px_-8px_rgba(7,24,62,0.5)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="pressable hover-lift inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-[#0A2254] hover:bg-[#07183E] text-white text-sm font-semibold shadow-[0_10px_24px_-8px_rgba(7,24,62,0.55)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <Menu className="w-4 h-4" />
             <span className="hidden sm:inline">Menu</span>
@@ -222,7 +214,7 @@ export default function App() {
               Hetmas is under construction.
             </h1>
 
-            <p className="mt-5 text-cobalt-100 text-base sm:text-lg leading-relaxed max-w-[44ch]">
+            <p className="mt-5 text-[#DCEBFF] text-base sm:text-lg leading-relaxed max-w-[44ch]">
               We&apos;re building the new Hetmas site from the ground up with care and precision.
               Leave your email and we&apos;ll send a single note when we open the doors.
             </p>
@@ -233,13 +225,13 @@ export default function App() {
                 <div
                   role="status"
                   aria-live="polite"
-                  className="bg-white text-cobalt-900 rounded-2xl px-5 py-4 shadow-[0_24px_56px_-14px_rgba(7,24,62,0.42)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="bg-white text-[#0A2254] rounded-2xl px-5 py-4 shadow-[0_24px_56px_-14px_rgba(7,24,62,0.42)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="flex items-start sm:items-center gap-3 min-w-0">
                     <CheckCircle2 className="w-5 h-5 text-teal-600 shrink-0 mt-0.5 sm:mt-0" />
-                    <p className="text-sm font-medium text-cobalt-900 leading-snug truncate">
+                    <p className="text-sm font-medium text-[#0A2254] leading-snug truncate">
                       You&apos;re on the list —{' '}
-                      <span className="text-cobalt-700 font-semibold">{submittedEmail}</span>
+                      <span className="text-[#1552CE] font-semibold">{submittedEmail}</span>
                     </p>
                   </div>
                   <button
@@ -248,7 +240,7 @@ export default function App() {
                       setFormState('idle');
                       window.setTimeout(() => emailInputRef.current?.focus(), 40);
                     }}
-                    className="pressable text-xs font-semibold text-cobalt-700 hover:text-cobalt-900 underline underline-offset-4 shrink-0 self-start sm:self-center"
+                    className="pressable text-xs font-semibold text-[#1552CE] hover:text-[#0A2254] underline underline-offset-4 shrink-0 self-start sm:self-center"
                   >
                     Add another
                   </button>
@@ -260,7 +252,7 @@ export default function App() {
                   </label>
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-1.5 bg-white rounded-2xl shadow-[0_24px_56px_-14px_rgba(7,24,62,0.42)] focus-within:ring-2 focus-within:ring-sky-200/90 transition-shadow duration-200">
                     <div className="flex items-center gap-2.5 flex-1 min-w-0 pl-3.5 pr-2 py-2 sm:py-0">
-                      <Mail className="w-4 h-4 text-slateink/70 shrink-0" aria-hidden="true" />
+                      <Mail className="w-4 h-4 text-[#4A6185] shrink-0" aria-hidden="true" />
                       <input
                         ref={emailInputRef}
                         id="notify-email"
@@ -274,13 +266,13 @@ export default function App() {
                         placeholder="you@example.com"
                         aria-invalid={Boolean(formError)}
                         aria-describedby={formError ? 'notify-email-error' : undefined}
-                        className="w-full min-w-0 bg-transparent text-[15px] text-cobalt-900 placeholder:text-slateink/75 caret-cobalt-700 focus:outline-none"
+                        className="w-full min-w-0 bg-transparent text-[15px] text-[#0A2254] placeholder:text-[#4A6185]/75 caret-[#1552CE] focus:outline-none"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={formState === 'submitting'}
-                      className="pressable hover-lift inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-cobalt-900 hover:bg-cobalt-800 disabled:opacity-75 text-white text-sm font-semibold shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                      className="pressable hover-lift inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0A2254] hover:bg-[#0D2F7A] disabled:opacity-75 text-white text-sm font-semibold shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
                       {formState === 'submitting' ? (
                         <>
@@ -305,7 +297,7 @@ export default function App() {
                       {formError}
                     </p>
                   ) : (
-                    <p className="mt-3 text-xs text-cobalt-200/90 pl-1">
+                    <p className="mt-3 text-xs text-[#C2DCFF] pl-1">
                       One launch email only. No spam, no newsletters.
                     </p>
                   )}
@@ -318,26 +310,22 @@ export default function App() {
           <aside
             ref={progressPanelRef}
             aria-label="Site build progress"
-            className={`lg:col-span-5 animate-stage-reveal animate-stage-delay-2 bg-white text-cobalt-900 rounded-2xl p-6 sm:p-7 shadow-[0_32px_72px_-16px_rgba(7,24,62,0.44)] transition-transform duration-300 ease-out-expo ${
+            className={`lg:col-span-5 animate-stage-reveal animate-stage-delay-2 bg-white text-[#0A2254] rounded-2xl p-6 sm:p-7 shadow-[0_32px_72px_-16px_rgba(7,24,62,0.44)] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
               highlightProgress ? 'scale-[1.015]' : 'scale-100'
             }`}
           >
             {/* Header */}
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="font-display font-bold text-xl tracking-[-0.02em] text-cobalt-900">
+                <h2 className="font-display font-bold text-xl tracking-[-0.02em] text-[#0A2254]">
                   Site Build
                 </h2>
-                <div className="mt-1 inline-flex items-center gap-2 text-xs font-medium text-teal-700">
-                  <span className="relative flex h-2 w-2" aria-hidden="true">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-500" />
-                  </span>
-                  <span>Actively in progress</span>
-                </div>
+                <p className="mt-1 text-xs font-medium text-[#4A6185]">
+                  Actively in progress
+                </p>
               </div>
 
-              <span className="font-mono text-sm font-semibold tabular-nums text-cobalt-700 bg-cobalt-50 px-3 py-1 rounded-lg">
+              <span className="font-mono-num text-sm font-semibold text-[#1552CE] bg-[#F2F7FF] px-3 py-1 rounded-lg">
                 72%
               </span>
             </div>
@@ -349,13 +337,13 @@ export default function App() {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-label="Overall site completion"
-              className="mt-5 h-2 w-full rounded-full bg-cobalt-50 overflow-hidden"
+              className="mt-5 h-2.5 w-full rounded-full bg-[#EAF2FF] overflow-hidden"
             >
-              <div className="progress-sheen relative h-full w-[72%] rounded-full bg-gradient-to-r from-cobalt-700 to-cobalt-500 overflow-hidden" />
+              <div className="progress-sheen relative h-full w-[72%] rounded-full bg-gradient-to-r from-[#1552CE] to-[#3584F7] overflow-hidden" />
             </div>
 
             {/* Interactive Milestone List */}
-            <div className="mt-6 space-y-1" role="list">
+            <div className="mt-6 space-y-1.5" role="list">
               {MILESTONES.map((milestone) => {
                 const isSelected = milestone.id === activeMilestone.id;
                 return (
@@ -364,16 +352,16 @@ export default function App() {
                     type="button"
                     onClick={() => setActiveMilestoneId(milestone.id)}
                     aria-pressed={isSelected}
-                    className={`pressable w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-cobalt-600 ${
+                    className={`pressable w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1E63E9] ${
                       isSelected
-                        ? 'bg-cobalt-50 text-cobalt-900'
-                        : 'bg-transparent hover:bg-cobalt-50/60 text-cobalt-900/85'
+                        ? 'bg-[#EEF5FF] text-[#0A2254]'
+                        : 'bg-transparent hover:bg-[#F5F9FF] text-[#0A2254]/85'
                     }`}
                   >
                     <span className="flex items-center gap-3 min-w-0">
                       {milestone.state === 'done' && (
                         <span
-                          className="w-5 h-5 rounded-full bg-cobalt-700/10 text-cobalt-700 flex items-center justify-center shrink-0"
+                          className="w-5 h-5 rounded-full bg-[#1552CE]/10 text-[#1552CE] flex items-center justify-center shrink-0"
                           aria-hidden="true"
                         >
                           <Check className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -389,20 +377,22 @@ export default function App() {
                       )}
                       {milestone.state === 'upcoming' && (
                         <Circle
-                          className="w-5 h-5 text-cobalt-200 shrink-0"
+                          className="w-5 h-5 text-[#B8D2F8] shrink-0"
                           aria-hidden="true"
                         />
                       )}
-                      <span className="text-sm font-semibold truncate">{milestone.title}</span>
+                      <span className="text-sm font-semibold text-[#0A2254] truncate">
+                        {milestone.title}
+                      </span>
                     </span>
 
                     <span
-                      className={`text-xs font-medium shrink-0 ${
+                      className={`text-xs font-semibold shrink-0 ${
                         milestone.state === 'active'
                           ? 'text-teal-700'
                           : milestone.state === 'done'
-                            ? 'text-cobalt-700'
-                            : 'text-slateink'
+                            ? 'text-[#1552CE]'
+                            : 'text-[#4A6185]'
                       }`}
                     >
                       {milestone.stateLabel}
@@ -413,15 +403,15 @@ export default function App() {
             </div>
 
             {/* Active Milestone Detail & Quick Copy */}
-            <div className="mt-5 pt-4 border-t border-cobalt-100/90 flex items-end justify-between gap-4">
-              <p className="text-xs sm:text-[13px] text-slateink leading-relaxed">
+            <div className="mt-5 pt-4 border-t border-[#E2EEFF] flex items-end justify-between gap-4">
+              <p className="text-xs sm:text-[13px] text-[#4A6185] leading-relaxed">
                 {activeMilestone.detail}
               </p>
 
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="pressable inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cobalt-50 hover:bg-cobalt-100 text-cobalt-800 text-xs font-semibold shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cobalt-600"
+                className="pressable inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EEF5FF] hover:bg-[#DCEBFF] text-[#0D2F7A] text-xs font-semibold shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1E63E9]"
               >
                 {copied ? (
                   <>
@@ -441,12 +431,9 @@ export default function App() {
       </main>
 
       {/* Footer Strip */}
-      <footer className="relative z-20 px-5 sm:px-8 md:px-12 py-4 sm:py-5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-cobalt-100/90">
+      <footer className="relative z-20 px-5 sm:px-8 md:px-12 py-4 sm:py-5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#DCEBFF]">
         <span>© {new Date().getFullYear()} Hetmas</span>
-        <span className="inline-flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-glacier" aria-hidden="true" />
-          <span>Launching soon</span>
-        </span>
+        <span>Launching soon</span>
       </footer>
 
       {/* Slide-in Menu Overlay */}
@@ -459,7 +446,7 @@ export default function App() {
         {/* Backdrop */}
         <div
           onClick={() => setMenuOpen(false)}
-          className={`absolute inset-0 bg-cobalt-950/50 backdrop-blur-sm transition-opacity duration-300 ease-out-expo ${
+          className={`absolute inset-0 bg-[#07183E]/55 backdrop-blur-sm transition-opacity duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
             menuOpen ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -467,7 +454,7 @@ export default function App() {
         {/* Slide-in Cool Cobalt Panel */}
         <aside
           aria-label="Mobile Navigation"
-          className={`absolute top-0 right-0 h-full w-full sm:w-[360px] transition-transform duration-300 ease-drawer shadow-2xl ${
+          className={`absolute top-0 right-0 h-full w-full sm:w-[360px] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] shadow-2xl ${
             menuOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
           style={{
@@ -475,17 +462,9 @@ export default function App() {
           }}
         >
           <div className="flex items-center justify-between px-6 py-5">
-            <div className="inline-flex items-center gap-2.5">
-              <span className="grid grid-cols-2 gap-[3px]" aria-hidden="true">
-                <span className="w-2.5 h-2.5 rounded-full bg-white" />
-                <span className="w-2.5 h-2.5 rounded-full bg-white/85" />
-                <span className="w-2.5 h-2.5 rounded-full bg-white/85" />
-                <span className="w-2.5 h-2.5 rounded-full bg-glacier" />
-              </span>
-              <span className="font-display text-white font-bold text-xl tracking-[-0.02em]">
-                Hetmas
-              </span>
-            </div>
+            <span className="font-display text-white font-extrabold text-[22px] tracking-[-0.03em]">
+              Hetmas
+            </span>
 
             <button
               type="button"
@@ -506,7 +485,7 @@ export default function App() {
                 style={{
                   transitionDelay: menuOpen ? `${80 + i * 45}ms` : '0ms',
                 }}
-                className={`pressable w-full text-left px-5 py-4 text-base font-semibold text-white rounded-xl bg-white/10 hover:bg-white/20 transition-[opacity,transform,background-color] duration-200 ease-out-expo ${
+                className={`pressable w-full text-left px-5 py-4 text-base font-semibold text-white rounded-xl bg-white/10 hover:bg-white/20 transition-[opacity,transform,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                   menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
                 }`}
               >
@@ -519,16 +498,16 @@ export default function App() {
             style={{
               transitionDelay: menuOpen ? '220ms' : '0ms',
             }}
-            className={`absolute bottom-0 left-0 right-0 p-6 transition-[opacity,transform] duration-200 ease-out-expo ${
+            className={`absolute bottom-0 left-0 right-0 p-6 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
               menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
             }`}
           >
             <button
               type="button"
               onClick={() => handleNavAction('notify')}
-              className="pressable hover-lift w-full py-3.5 rounded-full bg-white text-cobalt-900 font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-lg"
+              className="pressable hover-lift w-full py-3.5 rounded-full bg-white text-[#0A2254] font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-lg"
             >
-              <Bell className="w-4 h-4 text-cobalt-700" />
+              <Bell className="w-4 h-4 text-[#1552CE]" />
               <span>Notify Me at Launch</span>
             </button>
           </div>
