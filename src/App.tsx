@@ -5,7 +5,6 @@ import {
   Building2,
   CheckCircle2,
   Compass,
-  Factory,
   FileCheck2,
   HardHat,
   Layers,
@@ -177,15 +176,15 @@ export default function App() {
 
                   <dl className="mt-5 grid grid-cols-2 gap-3.5 text-sm">
                     <div className="bg-white rounded-xl p-3.5 border border-[#DCE6F0]">
-                      <dt className="text-xs font-medium text-[#4B6075]">Registration No.</dt>
-                      <dd className="mt-1 font-mono-num font-bold text-[#101D2C]">
-                        {COMPANY_INFO.registrationNumber}
+                      <dt className="text-xs font-medium text-[#4B6075]">Incorporated</dt>
+                      <dd className="mt-1 font-display font-bold text-lg text-[#101D2C]">
+                        {COMPANY_INFO.yearIncorporated} &middot; Ghana
                       </dd>
                     </div>
                     <div className="bg-white rounded-xl p-3.5 border border-[#DCE6F0]">
-                      <dt className="text-xs font-medium text-[#4B6075]">GRA TIN</dt>
-                      <dd className="mt-1 font-mono-num font-bold text-[#101D2C]">
-                        {COMPANY_INFO.tin}
+                      <dt className="text-xs font-medium text-[#4B6075]">Statutory Standing</dt>
+                      <dd className="mt-1 font-display font-bold text-base sm:text-lg text-[#166534]">
+                        ORC &amp; GRA Compliant
                       </dd>
                     </div>
                     <div className="bg-white rounded-xl p-3.5 border border-[#DCE6F0]">
@@ -497,6 +496,10 @@ export default function App() {
                     </li>
                   ))}
                 </ul>
+                <p className="mt-5 pt-4 border-t border-[#E6EEF6] text-xs text-[#4B6075] leading-relaxed">
+                  Corporate registration, tax clearance, and statutory permits are provided upon
+                  formal tender prequalification or vendor onboarding request.
+                </p>
               </div>
             </div>
           </div>
@@ -614,6 +617,10 @@ export default function App() {
                     </li>
                   ))}
                 </ul>
+                <p className="mt-5 pt-4 border-t border-[#E6EEF6] text-xs text-[#4B6075] leading-relaxed">
+                  Corporate registration, tax clearance, and statutory permits are provided upon
+                  formal tender prequalification or vendor onboarding request.
+                </p>
               </div>
             </div>
           </div>
@@ -674,10 +681,13 @@ export default function App() {
                     </div>
                   </div>
                   <div className="flex items-start gap-3 pt-2 border-t border-white/10">
-                    <Factory className="w-5 h-5 text-[#F4B41A] shrink-0 mt-0.5" aria-hidden="true" />
-                    <div className="text-xs text-[#A9C4DF] space-y-1">
-                      <p>Registration No: {COMPANY_INFO.registrationNumber}</p>
-                      <p>TIN: {COMPANY_INFO.tin}</p>
+                    <ShieldCheck className="w-5 h-5 text-[#F4B41A] shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="text-xs text-[#A9C4DF] space-y-1 leading-relaxed">
+                      <p className="font-semibold text-white">Vendor Prequalification &amp; Compliance</p>
+                      <p>
+                        Statutory registration, tax clearance &amp; regulatory permits available upon
+                        formal tender or vendor onboarding request.
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -700,9 +710,9 @@ export default function App() {
             </p>
             <p className="mt-1 text-[#89A9C8]">{COMPANY_INFO.motto}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono-num">
-            <span>Reg: {COMPANY_INFO.registrationNumber}</span>
-            <span>TIN: {COMPANY_INFO.tin}</span>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+            <span>Incorporated in Ghana &middot; Est. {COMPANY_INFO.yearIncorporated}</span>
+            <span>ORC &amp; GRA Compliant</span>
             <span>&copy; 2026 {COMPANY_INFO.name}</span>
           </div>
         </div>

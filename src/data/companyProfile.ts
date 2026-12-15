@@ -51,8 +51,6 @@ export const COMPANY_INFO = {
   phoneHref: 'tel:+233244207992',
   email: 'info@hetmas.com',
   website: 'www.hetmas.com',
-  registrationNumber: 'CS038552019',
-  tin: 'C0022082921',
   vision:
     'To become a reputable and trusted multidisciplinary engineering, industrial, environmental and commercial services company in Ghana and across the West African region, recognised for quality, reliability, professionalism, innovation and operational excellence.',
   mission:
@@ -769,8 +767,8 @@ export const MANAGEMENT_ROLES: string[] = [
 ];
 
 export const REGULATORY_COMPLIANCE_ITEMS: string[] = [
-  'Office of the Registrar of Companies registration & statutory filings (CS038552019)',
-  'Ghana Revenue Authority tax registration and compliance (TIN: C0022082921)',
+  'Office of the Registrar of Companies (ORC) incorporation & active statutory filings',
+  'Ghana Revenue Authority (GRA) tax registration & current clearance standing',
   'Social Security and National Insurance Trust (SSNIT) registration and obligations',
   'Environmental and waste management permits and regulatory approvals',
   'Applicable oil and gas industry contractor registration and approvals',
