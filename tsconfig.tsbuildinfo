@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/components/contactform.tsx","./src/components/header.tsx","./src/components/servicemodal.tsx","./src/data/companyprofile.ts"],"version":"5.9.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/contactform.tsx","./src/components/header.tsx","./src/components/servicemodal.tsx","./src/data/companyprofile.ts"],"version":"5.9.3"}

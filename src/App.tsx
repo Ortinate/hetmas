@@ -38,7 +38,10 @@ export default function App() {
   const [activeCluster, setActiveCluster] = useState<ServiceClusterId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDivision, setSelectedDivision] = useState<ServiceDivision | null>(null);
-  const [preselectedService, setPreselectedService] = useState('');
+  const [quoteSelection, setQuoteSelection] = useState<{ service: string; nonce: number }>({
+    service: '',
+    nonce: 0,
+  });
 
   const contactRef = useRef<HTMLElement>(null);
 
@@ -64,10 +67,16 @@ export default function App() {
   }, [activeCluster, searchQuery]);
 
   const scrollToContact = (divisionTitle?: string) => {
-    if (divisionTitle) {
-      setPreselectedService(divisionTitle);
-    }
-    contactRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setQuoteSelection((prev) => ({
+      service: divisionTitle ?? '',
+      nonce: prev.nonce + 1,
+    }));
+    // Wait a frame/tick so closing a mobile drawer or <dialog> restores body scroll before scrolling
+    requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        contactRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    });
   };
 
   return (
@@ -690,7 +699,10 @@ export default function App() {
               </div>
 
               <div className="lg:col-span-7">
-                <ContactForm preselectedService={preselectedService} />
+                <ContactForm
+                  preselectedService={quoteSelection.service}
+                  selectionNonce={quoteSelection.nonce}
+                />
               </div>
             </div>
           </div>
