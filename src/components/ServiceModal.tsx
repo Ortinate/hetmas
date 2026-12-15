@@ -74,7 +74,7 @@ export function ServiceModal({
       className="hetmas-dialog w-[calc(100%-2rem)] max-w-3xl rounded-2xl bg-[#F8F9FA] text-[#101D2C] p-0 shadow-[0_32px_72px_-16px_rgba(6,13,22,0.7)] border border-[#D4E1EE]"
     >
       {division && (
-        <div className="flex flex-col max-h-[88vh] max-h-[88dvh]">
+        <div className="hetmas-dialog-inner flex flex-col">
           <div className="hetmas-hazard-bar h-1.5 w-full shrink-0" aria-hidden="true" />
 
           <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-[#DCE6F0] flex items-start justify-between gap-4 bg-white">
@@ -142,7 +142,7 @@ export function ServiceModal({
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className="px-4 py-2.5 rounded-lg border border-[#C6D5E4] text-sm font-semibold text-[#2D4258] hover:bg-[#EFF4FA] focus:outline focus:outline-2 focus:outline-[#1F4E79]"
+              className="min-h-[44px] px-4 py-2.5 rounded-lg border border-[#C6D5E4] text-sm font-semibold text-[#2D4258] hover:bg-[#EFF4FA] focus:outline focus:outline-2 focus:outline-[#1F4E79]"
             >
               Close
             </button>
@@ -153,7 +153,7 @@ export function ServiceModal({
                 dialogRef.current?.close();
                 onRequestQuoteForService(title);
               }}
-              className="pressable hover-lift inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] text-[#0E1D30] text-sm font-bold focus:outline focus:outline-2 focus:outline-[#1F4E79]"
+              className="min-h-[44px] pressable hover-lift inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] text-[#0E1D30] text-sm font-bold focus:outline focus:outline-2 focus:outline-[#1F4E79]"
             >
               <span>Request Quote for This Division</span>
               <ArrowRight className="w-4 h-4 stroke-[2.25] ml-2" aria-hidden="true" />

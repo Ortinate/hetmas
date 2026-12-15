@@ -48,15 +48,6 @@
     font-size: 16px;
   }
 
-  /* Ensure touch devices never auto-zoom into inputs even if utility text-sm is applied */
-  @media (pointer: coarse) {
-    input,
-    textarea,
-    select {
-      font-size: 16px;
-    }
-  }
-
   ::selection {
     background-color: #f4b41a;
     color: #0e1d30;
@@ -66,6 +57,15 @@
   button:focus,
   input:focus {
     outline-color: #f4b41a;
+  }
+}
+
+/* Ensure touch devices never auto-zoom into inputs even if utility text-sm is applied */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
   }
 }
 
@@ -90,6 +90,11 @@ dialog.hetmas-dialog:modal {
   margin: auto;
   max-height: 90vh;
   max-height: 90dvh;
+}
+
+.hetmas-dialog-inner {
+  max-height: 88vh;
+  max-height: 88dvh;
 }
 
 dialog.hetmas-dialog::backdrop {

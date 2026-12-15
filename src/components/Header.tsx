@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowRight, Mail, MapPin, Menu, Phone, X } from 'lucide-react';
 import { COMPANY_INFO } from '../data/companyProfile';
 
@@ -24,20 +24,51 @@ interface HeaderProps {
 }
 
 export function Header({ menuOpen, onMenuOpenChange, onRequestQuote }: HeaderProps) {
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
+
   useEffect(() => {
-    if (!menuOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onMenuOpenChange(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
+    if (menuOpen) {
+      wasOpenRef.current = true;
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      closeButtonRef.current?.focus();
+
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          onMenuOpenChange(false);
+          return;
+        }
+        if (e.key === 'Tab' && drawerRef.current) {
+          const focusables = drawerRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          );
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      };
+
+      window.addEventListener('keydown', onKeyDown);
+      return () => {
+        document.body.style.overflow = prevOverflow;
+        window.removeEventListener('keydown', onKeyDown);
+      };
+    }
+
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      menuButtonRef.current?.focus();
+    }
   }, [menuOpen, onMenuOpenChange]);
 
   return (
@@ -72,18 +103,19 @@ export function Header({ menuOpen, onMenuOpenChange, onRequestQuote }: HeaderPro
             <button
               type="button"
               onClick={onRequestQuote}
-              className="hidden sm:inline-flex pressable hover-lift items-center px-4 py-2 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] text-[#0E1D30] text-sm font-bold shadow-[0_10px_24px_-8px_rgba(6,13,22,0.55)] focus:outline focus:outline-2 focus:outline-offset-2"
+              className="hidden sm:inline-flex min-h-[44px] pressable hover-lift items-center px-4 py-2 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] text-[#0E1D30] text-sm font-bold shadow-[0_10px_24px_-8px_rgba(6,13,22,0.55)] focus:outline focus:outline-2 focus:outline-offset-2"
             >
               <span>Request Quote</span>
               <ArrowRight className="w-4 h-4 stroke-[2.25] ml-1.5" aria-hidden="true" />
             </button>
 
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => onMenuOpenChange(true)}
               aria-label="Open navigation menu"
               aria-expanded={menuOpen}
-              className="lg:hidden ml-2.5 pressable inline-flex items-center px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-semibold focus:outline focus:outline-2 focus:outline-offset-2"
+              className="lg:hidden ml-2.5 min-h-[44px] pressable inline-flex items-center px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-semibold focus:outline focus:outline-2 focus:outline-offset-2"
             >
               <Menu className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
               <span className="ml-2">Menu</span>
@@ -101,6 +133,9 @@ export function Header({ menuOpen, onMenuOpenChange, onRequestQuote }: HeaderPro
             aria-hidden="true"
           />
           <aside
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
             aria-label="Mobile navigation"
             className="hetmas-drawer-panel hetmas-drawer-top-safe relative z-10 w-full max-w-xs h-full border-l border-white/15 flex flex-col justify-between px-6 pb-6 overflow-y-auto overscroll-contain"
           >
@@ -110,6 +145,7 @@ export function Header({ menuOpen, onMenuOpenChange, onRequestQuote }: HeaderPro
                   {COMPANY_INFO.shortName}
                 </span>
                 <button
+                  ref={closeButtonRef}
                   type="button"
                   onClick={() => onMenuOpenChange(false)}
                   aria-label="Close navigation menu"
@@ -145,17 +181,17 @@ export function Header({ menuOpen, onMenuOpenChange, onRequestQuote }: HeaderPro
               </button>
             </div>
 
-            <div className="hetmas-drawer-bottom-safe pt-6 mt-6 border-t border-white/10 space-y-2.5 text-sm text-[#A9C4DF]">
+            <div className="hetmas-drawer-bottom-safe pt-6 mt-6 border-t border-white/10 space-y-1 text-sm text-[#A9C4DF]">
               <a
                 href={COMPANY_INFO.phoneHref}
-                className="flex items-center hover:text-[#F4B41A] transition-colors"
+                className="min-h-[44px] flex items-center hover:text-[#F4B41A] transition-colors"
               >
                 <Phone className="w-4 h-4 text-[#F4B41A] mr-2.5 shrink-0" aria-hidden="true" />
                 <span className="font-mono-num">{COMPANY_INFO.phoneDisplay}</span>
               </a>
               <a
                 href={`mailto:${COMPANY_INFO.email}`}
-                className="flex items-center hover:text-[#F4B41A] transition-colors"
+                className="min-h-[44px] flex items-center hover:text-[#F4B41A] transition-colors"
               >
                 <Mail className="w-4 h-4 text-[#F4B41A] mr-2.5 shrink-0" aria-hidden="true" />
                 <span>{COMPANY_INFO.email}</span>

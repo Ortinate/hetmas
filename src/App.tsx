@@ -249,7 +249,7 @@ export default function App() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search PSV, SMPP, rope access..."
-                    className="w-full min-h-[46px] pl-10 pr-4 py-2 rounded-xl bg-white border border-[#C7D6E6] text-base sm:text-sm text-[#101D2C] placeholder:text-[#6B7F94] focus:outline focus:outline-2 focus:outline-[#1F4E79]"
+                    className="w-full min-h-[46px] pl-10 pr-4 py-2 rounded-xl bg-white border border-[#C7D6E6] text-base text-[#101D2C] placeholder:text-[#6B7F94] focus:outline focus:outline-2 focus:outline-[#1F4E79]"
                   />
                 </div>
               </search>
@@ -297,7 +297,7 @@ export default function App() {
                     setActiveCluster('all');
                     setSearchQuery('');
                   }}
-                  className="mt-4 px-4 py-2 rounded-lg bg-[#0E1D30] text-white text-sm font-semibold"
+                  className="mt-4 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0E1D30] text-white text-sm font-semibold"
                 >
                   Reset Filters
                 </button>
@@ -658,7 +658,7 @@ export default function App() {
                       <p className="font-semibold text-white">Telephone</p>
                       <a
                         href={COMPANY_INFO.phoneHref}
-                        className="font-mono-num text-[#F4B41A] hover:underline"
+                        className="min-h-[44px] inline-flex items-center font-mono-num text-[#F4B41A] hover:underline"
                       >
                         {COMPANY_INFO.phoneDisplay}
                       </a>
@@ -670,7 +670,7 @@ export default function App() {
                       <p className="font-semibold text-white">Email</p>
                       <a
                         href={`mailto:${COMPANY_INFO.email}`}
-                        className="text-[#F4B41A] hover:underline"
+                        className="min-h-[44px] inline-flex items-center text-[#F4B41A] hover:underline"
                       >
                         {COMPANY_INFO.email}
                       </a>
