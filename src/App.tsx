@@ -1,624 +1,718 @@
-import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
-  Bell,
-  Check,
+  Award,
+  Building2,
   CheckCircle2,
-  Circle,
-  Copy,
+  Compass,
+  Factory,
+  FileCheck2,
   HardHat,
-  Loader2,
+  Layers,
   Mail,
   MapPin,
-  Menu,
   Phone,
-  X,
+  Search,
+  ShieldCheck,
+  Users,
+  Wrench,
 } from 'lucide-react';
-
-interface Milestone {
-  id: string;
-  title: string;
-  state: 'done' | 'active' | 'upcoming';
-  stateLabel: string;
-  detail: string;
-}
-
-const MILESTONES: Milestone[] = [
-  {
-    id: 'plan',
-    title: 'Site Plan & Structure',
-    state: 'done',
-    stateLabel: 'Done',
-    detail: 'Company profile, page architecture, and navigation finalized.',
-  },
-  {
-    id: 'design',
-    title: 'Brand & UI Design',
-    state: 'active',
-    stateLabel: 'In progress',
-    detail: 'Crafting the engineering visual system and responsive page layouts.',
-  },
-  {
-    id: 'pages',
-    title: 'Service & Project Pages',
-    state: 'upcoming',
-    stateLabel: 'Up next',
-    detail: 'Building engineering, SMPP, oil & gas, HSEQ, and logistics pages.',
-  },
-  {
-    id: 'launch',
-    title: 'Testing & Launch',
-    state: 'upcoming',
-    stateLabel: 'Up next',
-    detail: 'Final cross-device checks and going live at www.hetmas.com.',
-  },
-];
-
-const NAV_ACTIONS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'progress', label: 'Build Progress' },
-  { id: 'notify', label: 'Get Notified' },
-] as const;
-
-type NavActionId = (typeof NAV_ACTIONS)[number]['id'];
-
-function safeScrollToTop() {
-  try {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  } catch {
-    window.scrollTo(0, 0);
-  }
-}
-
-function safeScrollIntoView(el: HTMLElement | null) {
-  if (!el) return;
-  try {
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  } catch {
-    el.scrollIntoView(true);
-  }
-}
-
-function legacyCopyText(text: string): boolean {
-  try {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.top = '-9999px';
-    textarea.style.left = '-9999px';
-    document.body.appendChild(textarea);
-    textarea.select();
-    textarea.setSelectionRange(0, text.length);
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
-}
+import {
+  COMPANY_INFO,
+  CORE_VALUES,
+  EXECUTION_STEPS,
+  HSE_HIGH_RISK_AREAS,
+  MANAGEMENT_ROLES,
+  REGULATORY_COMPLIANCE_ITEMS,
+  SERVICE_CLUSTERS,
+  SERVICE_DIVISIONS,
+  TARGET_INDUSTRIES,
+  type ServiceClusterId,
+  type ServiceDivision,
+} from './data/companyProfile';
+import { Header } from './components/Header';
+import { ServiceModal } from './components/ServiceModal';
+import { ContactForm } from './components/ContactForm';
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeMilestoneId, setActiveMilestoneId] = useState<string>('design');
-  const [highlightProgress, setHighlightProgress] = useState(false);
+  const [activeCluster, setActiveCluster] = useState<ServiceClusterId>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedDivision, setSelectedDivision] = useState<ServiceDivision | null>(null);
+  const [preselectedService, setPreselectedService] = useState('');
 
-  const [email, setEmail] = useState('');
-  const [submittedEmail, setSubmittedEmail] = useState('');
-  const [formState, setFormState] = useState<'idle' | 'submitting' | 'submitted'>('idle');
-  const [formError, setFormError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const contactRef = useRef<HTMLElement>(null);
 
-  const emailInputRef = useRef<HTMLInputElement>(null);
-  const progressPanelRef = useRef<HTMLElement>(null);
+  const filteredDivisions = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return SERVICE_DIVISIONS.filter((div) => {
+      const matchesCluster = activeCluster === 'all' || div.cluster === activeCluster;
+      if (!matchesCluster) return false;
+      if (!q) return true;
 
-  const activeMilestone =
-    MILESTONES.find((m) => m.id === activeMilestoneId) || MILESTONES[1];
+      const haystack = [
+        div.code,
+        div.title,
+        div.summary,
+        ...div.highlights,
+        ...div.subSections.flatMap((s) => [s.title, ...s.items]),
+      ]
+        .join(' ')
+        .toLowerCase();
 
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.key === 'Escape' || e.keyCode === 27) && menuOpen) {
-        setMenuOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [menuOpen]);
+      return haystack.includes(q);
+    });
+  }, [activeCluster, searchQuery]);
 
-  useEffect(() => {
-    if (!highlightProgress) return;
-    const timer = window.setTimeout(() => setHighlightProgress(false), 900);
-    return () => window.clearTimeout(timer);
-  }, [highlightProgress]);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2000);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
-
-  const handleNavAction = (id: NavActionId) => {
-    setMenuOpen(false);
-    if (id === 'notify') {
-      if (formState === 'submitted') {
-        setFormState('idle');
-      }
-      window.setTimeout(() => {
-        if (emailInputRef.current) emailInputRef.current.focus();
-      }, 60);
-      return;
+  const scrollToContact = (divisionTitle?: string) => {
+    if (divisionTitle) {
+      setPreselectedService(divisionTitle);
     }
-    if (id === 'progress') {
-      setHighlightProgress(true);
-      safeScrollIntoView(progressPanelRef.current);
-      return;
-    }
-    safeScrollToTop();
-  };
-
-  const handleNotifySubmit = (e: FormEvent) => {
-    e.preventDefault();
-    const cleaned = email.trim();
-    if (!cleaned || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
-      setFormError('Enter a valid email address so we can send your launch notice.');
-      if (emailInputRef.current) emailInputRef.current.focus();
-      return;
-    }
-
-    setFormError(null);
-    setFormState('submitting');
-
-    window.setTimeout(() => {
-      setSubmittedEmail(cleaned);
-      setEmail('');
-      setFormState('submitted');
-    }, 300);
-  };
-
-  const handleCopyLink = () => {
-    const url = window.location.href;
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      navigator.clipboard
-        .writeText(url)
-        .then(() => setCopied(true))
-        .catch(() => {
-          if (legacyCopyText(url)) setCopied(true);
-        });
-      return;
-    }
-    if (legacyCopyText(url)) setCopied(true);
+    contactRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
-    <div className="hetmas-blueprint-canvas hetmas-shell relative w-full flex flex-col">
-      {/* Architectural Blueprint Drafting Grid */}
-      <div
-        aria-hidden="true"
-        className="hetmas-blueprint-grid pointer-events-none absolute top-0 right-0 bottom-0 left-0"
+    <div id="top" className="hetmas-shell min-h-screen flex flex-col bg-[#0E1D30] text-white">
+      <Header
+        menuOpen={menuOpen}
+        onMenuOpenChange={setMenuOpen}
+        onRequestQuote={() => scrollToContact()}
       />
 
-      {/* Subtle architectural background wordmark */}
-      <div
-        aria-hidden="true"
-        className="hetmas-watermark-mask pointer-events-none select-none absolute top-0 right-0 bottom-0 left-0 flex items-center justify-center overflow-hidden"
-      >
-        <span className="hetmas-watermark-text font-display font-extrabold tracking-[-0.04em] leading-none whitespace-nowrap">
-          HETMAS
-        </span>
-      </div>
-
-      {/* Navigation Bar */}
-      <header className="hetmas-header-safe relative z-20 flex items-center justify-between px-5 sm:px-8 md:px-12 pb-5 border-b border-white/10">
-        <a
-          href="#top"
-          onClick={(e) => {
-            e.preventDefault();
-            handleNavAction('overview');
-          }}
-          className="inline-flex items-baseline rounded-md focus:outline focus:outline-2 focus:outline-offset-4"
+      <main className="flex-1">
+        {/* HERO SECTION */}
+        <section
+          id="overview"
+          className="hetmas-blueprint-canvas relative overflow-hidden border-b border-white/10"
         >
-          <span className="font-display text-white font-extrabold text-[22px] tracking-[0.04em] uppercase">
-            Hetmas
-          </span>
-          <span className="hidden sm:inline ml-2.5 text-xs font-medium tracking-[0.12em] uppercase text-[#A9C4DF]">
-            Company Limited
-          </span>
-        </a>
-
-        <div className="flex items-center">
-          <nav aria-label="Primary" className="hidden md:flex items-center mr-2">
-            {NAV_ACTIONS.map((item, idx) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNavAction(item.id)}
-                className={`pressable px-4 py-1.5 rounded-lg text-sm font-medium text-[#D6E6F5] hover:text-white bg-white/5 hover:bg-white/15 border border-white/10 focus:outline focus:outline-2 focus:outline-offset-2 ${
-                  idx > 0 ? 'ml-1.5' : ''
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-
-          <button
-            type="button"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open navigation menu"
-            aria-expanded={menuOpen}
-            className="pressable hover-lift inline-flex items-center px-4 py-2 sm:px-5 sm:py-2 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] text-[#0E1D30] text-sm font-bold shadow-[0_10px_24px_-8px_rgba(6,13,22,0.55)] focus:outline focus:outline-2 focus:outline-offset-2"
+          <div
+            aria-hidden="true"
+            className="hetmas-blueprint-grid pointer-events-none absolute inset-0"
+          />
+          <div
+            aria-hidden="true"
+            className="hetmas-watermark-mask pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden"
           >
-            <Menu className="w-4 h-4 stroke-[2.25]" />
-            <span className="hidden sm:inline ml-2">Menu</span>
-          </button>
-        </div>
-      </header>
+            <span className="hetmas-watermark-text font-display font-extrabold tracking-[-0.04em] leading-none whitespace-nowrap">
+              HETMAS
+            </span>
+          </div>
 
-      {/* Main Content Stage — Universal Flexbox layout (Android 5+ / Chrome 49+ safe) */}
-      <main className="relative z-10 flex-1 flex items-center px-5 sm:px-8 md:px-12 py-8 lg:py-0">
-        <div className="max-w-6xl mx-auto w-full flex flex-col lg:flex-row lg:items-center">
-          {/* Left Hero Column */}
-          <section className="w-full lg:w-[57%] lg:pr-12 animate-stage-reveal">
-            <h1 className="hetmas-hero-title font-display font-extrabold text-white tracking-[-0.03em] [text-wrap:balance]">
-              Our new website is under construction.
-            </h1>
+          <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20 lg:py-24">
+            <div className="flex flex-col lg:flex-row lg:items-center gap-10 lg:gap-12">
+              {/* Left Hero Copy */}
+              <div className="w-full lg:w-[58%] animate-stage-reveal">
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold tracking-wider uppercase text-[#F4B41A]">
+                  <HardHat className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Incorporated {COMPANY_INFO.yearIncorporated} · Atuabo, Western Region</span>
+                </div>
 
-            <p className="mt-5 text-[#C7DCEF] text-base sm:text-lg leading-relaxed max-w-[44ch]">
-              Hetmas Company Limited — engineering, construction, industrial support, and logistics
-              in Atuabo, Ghana. We remain in full operation while our new site is being built.
-            </p>
+                <h1 className="mt-5 font-display font-extrabold text-3xl sm:text-5xl lg:text-[3.4rem] text-white tracking-[-0.03em] leading-[1.05] [text-wrap:balance]">
+                  Engineering Solutions. Industrial Support. Environmental Responsibility.
+                </h1>
 
-            {/* Launch Notify Form */}
-            <div className="mt-7 max-w-[470px] animate-stage-reveal animate-stage-delay-1">
-              {formState === 'submitted' ? (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="bg-[#F8F9FA] text-[#101D2C] rounded-xl px-5 py-4 shadow-[0_24px_56px_-14px_rgba(6,13,22,0.55)] flex flex-col sm:flex-row sm:items-center justify-between"
-                >
-                  <div className="flex items-start sm:items-center min-w-0 sm:mr-3">
-                    <CheckCircle2 className="w-5 h-5 text-[#1F4E79] shrink-0 mt-0.5 sm:mt-0 mr-3" />
-                    <p className="text-sm font-medium text-[#101D2C] leading-snug truncate">
-                      You&apos;re on the list —{' '}
-                      <span className="text-[#1F4E79] font-semibold">{submittedEmail}</span>
-                    </p>
-                  </div>
+                <p className="mt-5 text-[#C7DCEF] text-base sm:text-lg leading-relaxed max-w-[54ch]">
+                  {COMPANY_INFO.positioning}
+                </p>
+
+                <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                  <a
+                    href="#services"
+                    className="pressable hover-lift inline-flex items-center px-6 py-3.5 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] text-[#0E1D30] text-sm font-bold shadow-[0_14px_30px_-10px_rgba(6,13,22,0.6)]"
+                  >
+                    <span>Explore 18 Service Divisions</span>
+                    <ArrowRight className="w-4 h-4 stroke-[2.25] ml-2" aria-hidden="true" />
+                  </a>
                   <button
                     type="button"
-                    onClick={() => {
-                      setFormState('idle');
-                      window.setTimeout(() => {
-                        if (emailInputRef.current) emailInputRef.current.focus();
-                      }, 40);
-                    }}
-                    className="pressable mt-2.5 sm:mt-0 text-xs font-semibold text-[#1F4E79] hover:text-[#0E1D30] underline underline-offset-4 shrink-0 self-start sm:self-center"
+                    onClick={() => scrollToContact()}
+                    className="pressable inline-flex items-center px-6 py-3.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-semibold"
                   >
-                    Add another
+                    Request Quote / Tender
                   </button>
                 </div>
-              ) : (
-                <form onSubmit={handleNotifySubmit} noValidate>
-                  <label htmlFor="notify-email" className="sr-only">
-                    Email address for website launch notification
-                  </label>
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center p-1.5 bg-[#F8F9FA] rounded-xl shadow-[0_24px_56px_-14px_rgba(6,13,22,0.55)] focus-within:ring-2 focus-within:ring-[#F4B41A] transition-shadow duration-200">
-                    <div className="flex items-center flex-1 min-w-0 pl-3.5 pr-2 py-2 sm:py-0">
-                      <Mail className="w-4 h-4 text-[#4B6075] shrink-0 mr-2.5" aria-hidden="true" />
-                      <input
-                        ref={emailInputRef}
-                        id="notify-email"
-                        type="email"
-                        inputMode="email"
-                        autoComplete="email"
-                        autoCapitalize="none"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        enterKeyHint="send"
-                        value={email}
-                        onChange={(e) => {
-                          setEmail(e.target.value);
-                          if (formError) setFormError(null);
-                        }}
-                        placeholder="you@company.com"
-                        aria-invalid={Boolean(formError)}
-                        aria-describedby={formError ? 'notify-email-error' : undefined}
-                        className="w-full min-w-0 bg-transparent text-base text-[#101D2C] placeholder:text-[#4B6075]/80 caret-[#1F4E79] focus:outline-none"
-                      />
+
+                <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm text-[#DCEAF7]">
+                  <a
+                    href={COMPANY_INFO.phoneHref}
+                    className="inline-flex items-center hover:text-[#F4B41A] transition-colors font-medium"
+                  >
+                    <Phone className="w-4 h-4 text-[#F4B41A] mr-2" aria-hidden="true" />
+                    <span className="font-mono-num">{COMPANY_INFO.phoneDisplay}</span>
+                  </a>
+                  <a
+                    href={`mailto:${COMPANY_INFO.email}`}
+                    className="inline-flex items-center hover:text-[#F4B41A] transition-colors font-medium"
+                  >
+                    <Mail className="w-4 h-4 text-[#F4B41A] mr-2" aria-hidden="true" />
+                    <span>{COMPANY_INFO.email}</span>
+                  </a>
+                  <span className="inline-flex items-center text-[#A9C4DF]">
+                    <MapPin className="w-4 h-4 text-[#F4B41A] mr-2" aria-hidden="true" />
+                    <span>{COMPANY_INFO.headOffice}</span>
+                  </span>
+                </div>
+              </div>
+
+              {/* Right Corporate Profile Credentials Card */}
+              <aside
+                aria-label="Corporate Profile Summary"
+                className="w-full lg:w-[42%] animate-stage-reveal animate-stage-delay-1 bg-[#F8F9FA] text-[#101D2C] rounded-2xl overflow-hidden shadow-[0_32px_72px_-16px_rgba(6,13,22,0.65)]"
+              >
+                <div className="hetmas-hazard-bar h-1.5 w-full" aria-hidden="true" />
+                <div className="p-6 sm:p-7">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#1F4E79]">
+                        Company Profile 2026
+                      </p>
+                      <h2 className="mt-1 font-display font-bold text-xl text-[#101D2C]">
+                        {COMPANY_INFO.name}
+                      </h2>
                     </div>
-                    <button
-                      type="submit"
-                      disabled={formState === 'submitting'}
-                      className="pressable hover-lift mt-2 sm:mt-0 sm:ml-2 inline-flex items-center justify-center px-5 py-3 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] disabled:opacity-75 text-[#0E1D30] text-sm font-bold shrink-0 focus:outline focus:outline-2 focus:outline-offset-2"
-                    >
-                      {formState === 'submitting' ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                          <span>Saving</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Notify Me</span>
-                          <ArrowRight className="w-4 h-4 stroke-[2.25] ml-2" />
-                        </>
-                      )}
-                    </button>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-[#DCFCE7] text-[#166534] text-xs font-bold shrink-0">
+                      {COMPANY_INFO.status}
+                    </span>
                   </div>
 
-                  {formError && (
-                    <p
-                      id="notify-email-error"
-                      role="alert"
-                      className="mt-2.5 text-sm text-[#FDE68A] font-medium pl-1"
-                    >
-                      {formError}
-                    </p>
-                  )}
-                </form>
-              )}
+                  <dl className="mt-5 grid grid-cols-2 gap-3.5 text-sm">
+                    <div className="bg-white rounded-xl p-3.5 border border-[#DCE6F0]">
+                      <dt className="text-xs font-medium text-[#4B6075]">Registration No.</dt>
+                      <dd className="mt-1 font-mono-num font-bold text-[#101D2C]">
+                        {COMPANY_INFO.registrationNumber}
+                      </dd>
+                    </div>
+                    <div className="bg-white rounded-xl p-3.5 border border-[#DCE6F0]">
+                      <dt className="text-xs font-medium text-[#4B6075]">GRA TIN</dt>
+                      <dd className="mt-1 font-mono-num font-bold text-[#101D2C]">
+                        {COMPANY_INFO.tin}
+                      </dd>
+                    </div>
+                    <div className="bg-white rounded-xl p-3.5 border border-[#DCE6F0]">
+                      <dt className="text-xs font-medium text-[#4B6075]">Service Divisions</dt>
+                      <dd className="mt-1 font-display font-bold text-lg text-[#1F4E79]">
+                        18 Divisions
+                      </dd>
+                    </div>
+                    <div className="bg-white rounded-xl p-3.5 border border-[#DCE6F0]">
+                      <dt className="text-xs font-medium text-[#4B6075]">Target Sectors</dt>
+                      <dd className="mt-1 font-display font-bold text-lg text-[#1F4E79]">
+                        13 Industries
+                      </dd>
+                    </div>
+                  </dl>
 
-              {/* Compact Contact Row — margin-based spacing for Chrome < 84 / Safari < 14.1 */}
-              <div className="mt-5 flex flex-wrap items-center text-sm text-[#DCEAF7]">
-                <a
-                  href="tel:+233244207992"
-                  className="inline-flex items-center mr-5 mb-2 hover:text-[#F4B41A] transition-colors font-medium"
+                  <div className="mt-5 pt-4 border-t border-[#DCE6F0] flex items-center justify-between text-xs text-[#4B6075]">
+                    <span>Head Office: Atuabo, Ellembelle District</span>
+                    <a
+                      href="#about"
+                      className="font-semibold text-[#1F4E79] hover:text-[#0E1D30] underline underline-offset-2"
+                    >
+                      Compliance &amp; Governance
+                    </a>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        {/* SERVICES DIRECTORY (18 DIVISIONS) */}
+        <section id="services" className="bg-[#F1F5F9] text-[#101D2C] py-16 sm:py-20">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-[#1F4E79]">
+                  Section 5 · Core Business Activities
+                </p>
+                <h2 className="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-[#101D2C] tracking-[-0.02em]">
+                  18 Multidisciplinary Service Divisions
+                </h2>
+                <p className="mt-3 text-[#3D5268] max-w-2xl text-base leading-relaxed">
+                  Filter by operational discipline or search for a specific capability—such as PSV
+                  calibration, SMPP, CIL tanks, rope access, or ISO HSEQ consultancy—to inspect the
+                  full technical scope.
+                </p>
+              </div>
+
+              <search className="w-full lg:w-80 shrink-0">
+                <label htmlFor="service-search" className="sr-only">
+                  Search services and capabilities
+                </label>
+                <div className="relative">
+                  <Search
+                    className="w-4 h-4 text-[#4B6075] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="service-search"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search PSV, SMPP, rope access..."
+                    className="w-full min-h-[46px] pl-10 pr-4 py-2 rounded-xl bg-white border border-[#C7D6E6] text-sm text-[#101D2C] placeholder:text-[#6B7F94] focus:outline focus:outline-2 focus:outline-[#1F4E79]"
+                  />
+                </div>
+              </search>
+            </div>
+
+            {/* Category Filter Tabs */}
+            <div
+              role="tablist"
+              aria-label="Service discipline filters"
+              className="mt-8 flex flex-wrap gap-2"
+            >
+              {SERVICE_CLUSTERS.map((cluster) => {
+                const isActive = activeCluster === cluster.id;
+                return (
+                  <button
+                    key={cluster.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveCluster(cluster.id)}
+                    className={`pressable px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors focus:outline focus:outline-2 focus:outline-[#1F4E79] ${
+                      isActive
+                        ? 'bg-[#0E1D30] text-white shadow-sm'
+                        : 'bg-white text-[#2D4258] border border-[#D4E1EE] hover:bg-[#E8F0F8]'
+                    }`}
+                  >
+                    {cluster.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Divisions Grid */}
+            {filteredDivisions.length === 0 ? (
+              <div className="mt-10 bg-white rounded-2xl border border-[#D4E1EE] p-10 text-center">
+                <p className="font-display font-bold text-lg text-[#101D2C]">
+                  No matching service divisions found
+                </p>
+                <p className="mt-1.5 text-sm text-[#4B6075]">
+                  Try clearing your search term or selecting &ldquo;All Divisions (18)&rdquo;.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveCluster('all');
+                    setSearchQuery('');
+                  }}
+                  className="mt-4 px-4 py-2 rounded-lg bg-[#0E1D30] text-white text-sm font-semibold"
                 >
-                  <Phone className="w-3.5 h-3.5 text-[#F4B41A] mr-1.5" aria-hidden="true" />
-                  <span className="font-mono-num">0244 207 992</span>
-                </a>
-                <a
-                  href="mailto:info@hetmas.com"
-                  className="inline-flex items-center mr-5 mb-2 hover:text-[#F4B41A] transition-colors font-medium"
+                  Reset Filters
+                </button>
+              </div>
+            ) : (
+              <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {filteredDivisions.map((division) => (
+                  <article
+                    key={division.id}
+                    className="bg-white rounded-2xl border border-[#D4E1EE] p-6 flex flex-col justify-between shadow-sm hover:shadow-md hover:border-[#1F4E79]/40 transition-all"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono-num text-xs font-bold text-[#1F4E79] bg-[#E8F1FA] px-2.5 py-1 rounded-md">
+                          {division.code}
+                        </span>
+                        <Wrench className="w-4 h-4 text-[#8AA0B8]" aria-hidden="true" />
+                      </div>
+
+                      <h3 className="mt-3.5 font-display font-bold text-lg text-[#101D2C] leading-snug">
+                        {division.title}
+                      </h3>
+
+                      <p className="mt-2.5 text-sm text-[#4B6075] leading-relaxed">
+                        {division.summary}
+                      </p>
+
+                      <ul className="mt-4 space-y-1.5">
+                        {division.highlights.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-start text-xs font-medium text-[#2D4258]"
+                          >
+                            <CheckCircle2
+                              className="w-3.5 h-3.5 text-[#1F4E79] shrink-0 mt-0.5 mr-2"
+                              aria-hidden="true"
+                            />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="mt-6 pt-4 border-t border-[#E6EEF6] flex items-center justify-between">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDivision(division)}
+                        className="inline-flex items-center text-sm font-bold text-[#1F4E79] hover:text-[#0E1D30] focus:outline focus:outline-2 focus:outline-[#1F4E79] rounded"
+                      >
+                        <span>View Full Scope</span>
+                        <ArrowRight className="w-4 h-4 ml-1.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => scrollToContact(division.title)}
+                        className="text-xs font-semibold text-[#4B6075] hover:text-[#101D2C] underline underline-offset-2"
+                      >
+                        Inquire
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* TARGET INDUSTRIES & MARKETS */}
+        <section
+          id="industries"
+          className="bg-[#0E1D30] text-white py-16 sm:py-20 border-y border-white/10"
+        >
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#F4B41A]">
+                Section 6 · Target Industries &amp; Markets
+              </p>
+              <h2 className="mt-2 font-display font-extrabold text-3xl sm:text-4xl tracking-[-0.02em]">
+                Sectors We Serve Across Ghana &amp; West Africa
+              </h2>
+              <p className="mt-3 text-[#C7DCEF] text-base leading-relaxed">
+                From upstream oil and gas installations and mining operations to public
+                infrastructure, manufacturing and commercial facilities.
+              </p>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+              {TARGET_INDUSTRIES.map((industry, index) => (
+                <div
+                  key={industry}
+                  className="flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3.5"
                 >
-                  <Mail className="w-3.5 h-3.5 text-[#F4B41A] mr-1.5" aria-hidden="true" />
-                  <span>info@hetmas.com</span>
-                </a>
-                <span className="inline-flex items-center mb-2 text-[#A9C4DF]">
-                  <MapPin className="w-3.5 h-3.5 text-[#F4B41A] mr-1.5" aria-hidden="true" />
-                  <span>Atuabo, Ghana</span>
-                </span>
+                  <span className="font-mono-num text-xs font-bold text-[#F4B41A] bg-[#F4B41A]/15 px-2 py-0.5 rounded shrink-0">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="text-sm font-medium text-[#E6F0FA]">{industry}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* HSEQ, QUALITY & 8-STEP EXECUTION LIFECYCLE */}
+        <section id="hseq" className="bg-white text-[#101D2C] py-16 sm:py-20">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-16">
+            {/* 8-Step Execution Lifecycle */}
+            <div>
+              <div className="max-w-2xl">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#1F4E79]">
+                  Section 10 · Project Execution &amp; Service Delivery
+                </p>
+                <h2 className="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-[#101D2C] tracking-[-0.02em]">
+                  Structured 8-Stage Delivery Approach
+                </h2>
+                <p className="mt-3 text-[#3D5268] text-base leading-relaxed">
+                  Every project—including complex plant shutdowns and turnarounds—follows a
+                  disciplined workflow aligned with client work packs, permit-to-work systems and
+                  completion milestones.
+                </p>
+              </div>
+
+              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {EXECUTION_STEPS.map((step) => (
+                  <div
+                    key={step.code}
+                    className="rounded-xl bg-[#F8F9FA] border border-[#DCE6F0] p-5 flex flex-col"
+                  >
+                    <span className="font-mono-num inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#0E1D30] text-[#F4B41A] text-sm font-bold">
+                      {step.code.toUpperCase()}
+                    </span>
+                    <h3 className="mt-3.5 font-display font-bold text-base text-[#101D2C]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 text-sm text-[#4B6075] leading-relaxed">
+                      {step.description}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
-          </section>
 
-          {/* Right Companion Website Build Progress Sheet */}
-          <aside
-            ref={progressPanelRef}
-            aria-label="Website build progress"
-            className={`w-full lg:w-[43%] mt-10 lg:mt-0 animate-stage-reveal animate-stage-delay-2 bg-[#F8F9FA] text-[#101D2C] rounded-xl overflow-hidden shadow-[0_32px_72px_-16px_rgba(6,13,22,0.62)] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-              highlightProgress ? 'scale-[1.015]' : 'scale-100'
-            }`}
-          >
-            {/* Precision 6px Construction Hazard Accent Strip */}
-            <div className="hetmas-hazard-bar h-1.5 w-full" aria-hidden="true" />
+            {/* HSE Commitment & Quality Assurance */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="rounded-2xl bg-[#0E1D30] text-white p-6 sm:p-8">
+                <div className="flex items-center gap-3">
+                  <ShieldCheck className="w-6 h-6 text-[#F4B41A]" aria-hidden="true" />
+                  <h3 className="font-display font-bold text-xl">
+                    Health, Safety &amp; Environment (HSE) Focus
+                  </h3>
+                </div>
+                <p className="mt-3 text-sm text-[#C7DCEF] leading-relaxed">
+                  We integrate hazard identification, JSA, permit-to-work coordination and emergency
+                  preparedness into every assignment, with strict controls on high-risk operations:
+                </p>
+                <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {HSE_HIGH_RISK_AREAS.map((area) => (
+                    <div
+                      key={area}
+                      className="flex items-center text-sm text-[#E6F0FA] bg-white/5 border border-white/10 rounded-lg px-3 py-2"
+                    >
+                      <CheckCircle2
+                        className="w-4 h-4 text-[#F4B41A] shrink-0 mr-2"
+                        aria-hidden="true"
+                      />
+                      <span>{area}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
-            <div className="p-6 sm:p-7">
-              {/* Header */}
-              <div className="flex items-start justify-between">
-                <div className="pr-4">
-                  <h2 className="font-display font-bold text-xl tracking-[-0.02em] text-[#101D2C]">
-                    Website Build
-                  </h2>
-                  <p className="mt-1 text-xs font-medium text-[#4B6075]">
-                    Phase 2 of 4 — In progress
+              <div className="rounded-2xl bg-[#F8F9FA] border border-[#DCE6F0] p-6 sm:p-8">
+                <div className="flex items-center gap-3">
+                  <Award className="w-6 h-6 text-[#1F4E79]" aria-hidden="true" />
+                  <h3 className="font-display font-bold text-xl text-[#101D2C]">
+                    Quality Assurance &amp; Traceability
+                  </h3>
+                </div>
+                <p className="mt-3 text-sm text-[#3D5268] leading-relaxed">
+                  Our quality framework ensures services meet client specifications, contractual
+                  requirements and technical standards through:
+                </p>
+                <ul className="mt-5 space-y-2.5 text-sm text-[#2D4258]">
+                  {[
+                    'Pre-execution planning, ITP alignment and qualified personnel deployment',
+                    'Inspection & quality control procedures with non-conformity corrective actions',
+                    'Traceable calibration & test records (ISO/IEC 17025 accredited lab partners)',
+                    'ISO 9001, ISO 14001 & ISO 45001 management system consultancy alignment',
+                    'Structured handover, completion documentation & client feedback loops',
+                  ].map((item) => (
+                    <li key={item} className="flex items-start">
+                      <CheckCircle2
+                        className="w-4 h-4 text-[#1F4E79] shrink-0 mt-0.5 mr-2.5"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ABOUT, VISION, MISSION, CORE VALUES, LEADERSHIP & COMPLIANCE */}
+        <section id="about" className="bg-[#F1F5F9] text-[#101D2C] py-16 sm:py-20 border-t border-[#D4E1EE]">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-14">
+            {/* Overview + Vision & Mission */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-6 space-y-4">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#1F4E79]">
+                  Sections 1–4 · Corporate Identity
+                </p>
+                <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-[#101D2C] tracking-[-0.02em]">
+                  About {COMPANY_INFO.name}
+                </h2>
+                {COMPANY_INFO.overviewParagraphs.map((para) => (
+                  <p key={para} className="text-[#3D5268] text-base leading-relaxed">
+                    {para}
+                  </p>
+                ))}
+              </div>
+
+              <div className="lg:col-span-6 grid grid-cols-1 gap-5">
+                <div className="bg-white rounded-2xl border border-[#DCE6F0] p-6 shadow-sm">
+                  <div className="flex items-center gap-2.5 text-[#1F4E79]">
+                    <Compass className="w-5 h-5" aria-hidden="true" />
+                    <h3 className="font-display font-bold text-lg">Our Vision</h3>
+                  </div>
+                  <p className="mt-2.5 text-sm sm:text-base text-[#2D4258] leading-relaxed">
+                    {COMPANY_INFO.vision}
                   </p>
                 </div>
 
-                <span className="font-mono-num text-sm font-semibold text-[#101D2C] bg-[#FEF3C7] px-2.5 py-1 rounded-md shrink-0">
-                  25%
-                </span>
-              </div>
-
-              {/* Progress Bar */}
-              <div
-                role="progressbar"
-                aria-valuenow={25}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label="Overall website build completion"
-                className="mt-5 h-2.5 w-full rounded-sm bg-[#E4EBF2] overflow-hidden"
-              >
-                <div className="progress-sheen relative h-full w-[25%] rounded-sm bg-[#F4B41A] overflow-hidden" />
-              </div>
-
-              {/* Interactive Build Milestones */}
-              <div className="mt-6 space-y-1.5" role="list">
-                {MILESTONES.map((milestone) => {
-                  const isSelected = milestone.id === activeMilestone.id;
-                  return (
-                    <button
-                      key={milestone.id}
-                      type="button"
-                      onClick={() => setActiveMilestoneId(milestone.id)}
-                      aria-pressed={isSelected}
-                      className={`pressable w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left focus:outline focus:outline-2 focus:outline-[#1F4E79] ${
-                        isSelected
-                          ? 'bg-[#E9F0F8] text-[#101D2C]'
-                          : 'bg-transparent hover:bg-[#EFF4FA] text-[#101D2C]/85'
-                      }`}
-                    >
-                      <span className="flex items-center min-w-0 mr-3">
-                        {milestone.state === 'done' && (
-                          <span
-                            className="w-5 h-5 rounded-md bg-[#1F4E79]/10 text-[#1F4E79] flex items-center justify-center shrink-0 mr-3"
-                            aria-hidden="true"
-                          >
-                            <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                          </span>
-                        )}
-                        {milestone.state === 'active' && (
-                          <span
-                            className="w-5 h-5 rounded-md bg-[#F4B41A]/25 text-[#926200] flex items-center justify-center shrink-0 mr-3"
-                            aria-hidden="true"
-                          >
-                            <HardHat className="w-3.5 h-3.5 stroke-[2.25]" />
-                          </span>
-                        )}
-                        {milestone.state === 'upcoming' && (
-                          <Circle
-                            className="w-5 h-5 text-[#B8C7D9] shrink-0 mr-3"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span className="text-sm font-semibold text-[#101D2C] truncate">
-                          {milestone.title}
-                        </span>
-                      </span>
-
-                      <span
-                        className={`text-xs font-semibold shrink-0 ${
-                          milestone.state === 'active'
-                            ? 'text-[#926200]'
-                            : milestone.state === 'done'
-                              ? 'text-[#1F4E79]'
-                              : 'text-[#5A6D80]'
-                        }`}
-                      >
-                        {milestone.stateLabel}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Active Milestone Note & Share */}
-              <div className="mt-5 pt-4 border-t border-[#DDE5EE] flex items-end justify-between">
-                <p className="text-xs sm:text-[13px] text-[#4B6075] leading-relaxed pr-4">
-                  {activeMilestone.detail}
-                </p>
-
-                <button
-                  type="button"
-                  onClick={handleCopyLink}
-                  className="pressable inline-flex items-center px-3 py-1.5 rounded-lg bg-[#E9F0F8] hover:bg-[#DCE7F4] text-[#101D2C] text-xs font-semibold shrink-0 focus:outline focus:outline-2 focus:outline-[#1F4E79]"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-[#1F4E79] mr-1.5" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5 mr-1.5" />
-                      <span>Share</span>
-                    </>
-                  )}
-                </button>
+                <div className="bg-white rounded-2xl border border-[#DCE6F0] p-6 shadow-sm">
+                  <div className="flex items-center gap-2.5 text-[#1F4E79]">
+                    <Layers className="w-5 h-5" aria-hidden="true" />
+                    <h3 className="font-display font-bold text-lg">Our Mission</h3>
+                  </div>
+                  <p className="mt-2.5 text-sm sm:text-base text-[#2D4258] leading-relaxed">
+                    {COMPANY_INFO.mission}
+                  </p>
+                </div>
               </div>
             </div>
-          </aside>
-        </div>
+
+            {/* 9 Core Values */}
+            <div>
+              <h3 className="font-display font-bold text-2xl text-[#101D2C]">
+                Our 9 Core Values
+              </h3>
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {CORE_VALUES.map((val) => (
+                  <div
+                    key={val.title}
+                    className="bg-white rounded-xl border border-[#DCE6F0] p-5"
+                  >
+                    <h4 className="font-display font-bold text-base text-[#1F4E79]">
+                      {val.title}
+                    </h4>
+                    <p className="mt-1.5 text-sm text-[#4B6075] leading-relaxed">
+                      {val.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Organisational Structure & Regulatory Compliance */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="bg-white rounded-2xl border border-[#DCE6F0] p-6 sm:p-8">
+                <div className="flex items-center gap-2.5 text-[#1F4E79]">
+                  <Users className="w-5 h-5" aria-hidden="true" />
+                  <h3 className="font-display font-bold text-xl text-[#101D2C]">
+                    Management &amp; Organisational Structure
+                  </h3>
+                </div>
+                <p className="mt-2 text-sm text-[#4B6075] leading-relaxed">
+                  Structured for clear technical supervision, operational coordination and project
+                  accountability across contracts of any scale:
+                </p>
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {MANAGEMENT_ROLES.map((role) => (
+                    <div
+                      key={role}
+                      className="flex items-center text-sm text-[#2D4258] bg-[#F8F9FA] border border-[#E6EEF6] rounded-lg px-3 py-2"
+                    >
+                      <Building2 className="w-3.5 h-3.5 text-[#1F4E79] shrink-0 mr-2" aria-hidden="true" />
+                      <span>{role}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-white rounded-2xl border border-[#DCE6F0] p-6 sm:p-8">
+                <div className="flex items-center gap-2.5 text-[#1F4E79]">
+                  <FileCheck2 className="w-5 h-5" aria-hidden="true" />
+                  <h3 className="font-display font-bold text-xl text-[#101D2C]">
+                    Regulatory Compliance &amp; Licensing
+                  </h3>
+                </div>
+                <p className="mt-2 text-sm text-[#4B6075] leading-relaxed">
+                  Operations are conducted in compliance with Ghanaian statutory, industry and
+                  technical accreditation requirements:
+                </p>
+                <ul className="mt-4 space-y-2 text-sm text-[#2D4258]">
+                  {REGULATORY_COMPLIANCE_ITEMS.map((item) => (
+                    <li key={item} className="flex items-start">
+                      <CheckCircle2
+                        className="w-4 h-4 text-[#1F4E79] shrink-0 mt-0.5 mr-2.5"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CONTACT & RFQ SECTION */}
+        <section
+          id="contact"
+          ref={contactRef}
+          className="hetmas-blueprint-canvas relative py-16 sm:py-20 text-white"
+        >
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+              <div className="lg:col-span-5 space-y-6">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-widest text-[#F4B41A]">
+                    Section 15 · Contact Information
+                  </p>
+                  <h2 className="mt-2 font-display font-extrabold text-3xl sm:text-4xl tracking-[-0.02em]">
+                    Partner With {COMPANY_INFO.shortName}
+                  </h2>
+                  <p className="mt-3 text-[#C7DCEF] text-base leading-relaxed">
+                    Reach our Atuabo head office for tenders, technical consultations, shutdown
+                    support, procurement or equipment rentals.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-white/5 border border-white/15 p-6 space-y-4 text-sm">
+                  <div className="flex items-start gap-3">
+                    <MapPin className="w-5 h-5 text-[#F4B41A] shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <p className="font-semibold text-white">Head Office</p>
+                      <p className="text-[#C7DCEF]">{COMPANY_INFO.headOffice}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Phone className="w-5 h-5 text-[#F4B41A] shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <p className="font-semibold text-white">Telephone</p>
+                      <a
+                        href={COMPANY_INFO.phoneHref}
+                        className="font-mono-num text-[#F4B41A] hover:underline"
+                      >
+                        {COMPANY_INFO.phoneDisplay}
+                      </a>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Mail className="w-5 h-5 text-[#F4B41A] shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <p className="font-semibold text-white">Email</p>
+                      <a
+                        href={`mailto:${COMPANY_INFO.email}`}
+                        className="text-[#F4B41A] hover:underline"
+                      >
+                        {COMPANY_INFO.email}
+                      </a>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 pt-2 border-t border-white/10">
+                    <Factory className="w-5 h-5 text-[#F4B41A] shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="text-xs text-[#A9C4DF] space-y-1">
+                      <p>Registration No: {COMPANY_INFO.registrationNumber}</p>
+                      <p>TIN: {COMPANY_INFO.tin}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                <ContactForm preselectedService={preselectedService} />
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
-      {/* Footer Strip */}
-      <footer className="hetmas-footer-safe relative z-20 px-5 sm:px-8 md:px-12 pt-4 sm:pt-5 border-t border-white/10 flex flex-wrap items-center justify-between text-xs sm:text-sm text-[#A9C4DF]">
-        <span className="mr-4">© {new Date().getFullYear()} Hetmas Company Limited · Est. 2019</span>
-        <span className="font-mono-num text-xs text-[#9BB8D4]">www.hetmas.com</span>
+      {/* FOOTER */}
+      <footer className="hetmas-footer-safe bg-[#091421] border-t border-white/10 text-[#A9C4DF] py-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs">
+          <div>
+            <p className="font-display font-bold text-sm text-white tracking-wider uppercase">
+              {COMPANY_INFO.name}
+            </p>
+            <p className="mt-1 text-[#89A9C8]">{COMPANY_INFO.motto}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono-num">
+            <span>Reg: {COMPANY_INFO.registrationNumber}</span>
+            <span>TIN: {COMPANY_INFO.tin}</span>
+            <span>&copy; 2026 {COMPANY_INFO.name}</span>
+          </div>
+        </div>
       </footer>
 
-      {/* Slide-in Menu Overlay */}
-      <div
-        aria-hidden={!menuOpen}
-        className={`fixed top-0 right-0 bottom-0 left-0 z-50 transition-[visibility] duration-300 ${
-          menuOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
-        }`}
-      >
-        {/* Backdrop */}
-        <div
-          onClick={() => setMenuOpen(false)}
-          className={`hetmas-drawer-backdrop absolute top-0 right-0 bottom-0 left-0 transition-opacity duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-            menuOpen ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-
-        {/* Slide-in Blueprint Steel Panel */}
-        <aside
-          aria-label="Mobile Navigation"
-          className={`hetmas-drawer-panel absolute top-0 right-0 h-full w-full sm:w-[360px] border-l border-white/10 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] shadow-2xl flex flex-col overflow-y-auto ${
-            menuOpen ? 'translate-x-0' : 'translate-x-full'
-          }`}
-        >
-          <div className="hetmas-header-safe flex items-center justify-between px-6 pb-5 border-b border-white/10">
-            <div>
-              <span className="font-display text-white font-extrabold text-[22px] tracking-[0.04em] uppercase block leading-none">
-                Hetmas
-              </span>
-              <span className="text-[11px] uppercase tracking-[0.12em] text-[#9BB8D4] mt-1 block">
-                Company Limited
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setMenuOpen(false)}
-              aria-label="Close navigation menu"
-              className="pressable w-10 h-10 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center focus:outline focus:outline-2 focus:outline-offset-2"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          <nav className="flex flex-col space-y-2.5 px-6 pt-5">
-            {NAV_ACTIONS.map((item, i) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNavAction(item.id)}
-                style={{
-                  transitionDelay: menuOpen ? `${80 + i * 45}ms` : '0ms',
-                }}
-                className={`pressable w-full text-left px-5 py-4 text-base font-semibold text-white rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 transition-[opacity,transform,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                  menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-
-          {/* Compact Contact Info */}
-          <div className="px-6 pt-6 mt-2 space-y-2.5 text-sm text-[#C7DCEF]">
-            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#9BB8D4]">
-              Atuabo, Western Region, Ghana
-            </p>
-            <a
-              href="tel:+233244207992"
-              className="flex items-center text-white hover:text-[#F4B41A] transition-colors font-medium"
-            >
-              <Phone className="w-4 h-4 text-[#F4B41A] mr-2" aria-hidden="true" />
-              <span className="font-mono-num">0244 207 992</span>
-            </a>
-            <a
-              href="mailto:info@hetmas.com"
-              className="flex items-center text-white hover:text-[#F4B41A] transition-colors font-medium"
-            >
-              <Mail className="w-4 h-4 text-[#F4B41A] mr-2" aria-hidden="true" />
-              <span>info@hetmas.com</span>
-            </a>
-          </div>
-
-          <div
-            style={{
-              transitionDelay: menuOpen ? '220ms' : '0ms',
-            }}
-            className={`hetmas-drawer-bottom-safe mt-auto px-6 pt-6 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-              menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => handleNavAction('notify')}
-              className="pressable hover-lift w-full py-3.5 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] text-[#0E1D30] font-bold text-sm inline-flex items-center justify-center shadow-lg"
-            >
-              <Bell className="w-4 h-4 stroke-[2.25] mr-2" />
-              <span>Notify Me at Launch</span>
-            </button>
-          </div>
-        </aside>
-      </div>
+      <ServiceModal
+        division={selectedDivision}
+        onClose={() => setSelectedDivision(null)}
+        onRequestQuoteForService={(title) => scrollToContact(title)}
+      />
     </div>
   );
 }

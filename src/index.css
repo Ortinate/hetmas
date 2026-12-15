@@ -19,6 +19,8 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     overscroll-behavior-y: none;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
 
   body {
@@ -73,12 +75,25 @@
   min-height: 100svh;
 }
 
-@media (min-width: 1024px) {
-  .hetmas-shell {
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-  }
+/* Native <dialog> modal scroll containment & backdrop */
+dialog.hetmas-dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-height: 90vh;
+  max-height: 90dvh;
+}
+
+dialog.hetmas-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(7, 16, 27, 0.78);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+/* Non-intrusive form validation after user interaction */
+.hetmas-field:user-invalid {
+  border-color: #dc2626;
 }
 
 /* Safe-area padding with static fallbacks for older browsers without env() */
@@ -262,6 +277,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .animate-stage-reveal {
     -webkit-animation: none;
     animation: none;
