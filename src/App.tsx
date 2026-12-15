@@ -194,7 +194,7 @@ export default function App() {
                       </dd>
                     </div>
                     <div className="bg-white rounded-xl p-3.5 border border-[#DCE6F0]">
-                      <dt className="text-xs font-medium text-[#4B6075]">Target Sectors</dt>
+                      <dt className="text-xs font-medium text-[#4B6075]">Sectors Served</dt>
                       <dd className="mt-1 font-display font-bold text-lg text-[#1F4E79]">
                         13 Industries
                       </dd>
@@ -222,7 +222,7 @@ export default function App() {
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest text-[#1F4E79]">
-                  Section 5 · Core Business Activities
+                  Core Business Activities
                 </p>
                 <h2 className="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-[#101D2C] tracking-[-0.02em]">
                   18 Multidisciplinary Service Divisions
@@ -373,7 +373,7 @@ export default function App() {
           <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-widest text-[#F4B41A]">
-                Section 6 · Target Industries &amp; Markets
+                Target Industries &amp; Markets
               </p>
               <h2 className="mt-2 font-display font-extrabold text-3xl sm:text-4xl tracking-[-0.02em]">
                 Sectors We Serve Across Ghana &amp; West Africa
@@ -407,7 +407,7 @@ export default function App() {
             <div>
               <div className="max-w-2xl">
                 <p className="text-xs font-bold uppercase tracking-widest text-[#1F4E79]">
-                  Section 10 · Project Execution &amp; Service Delivery
+                  Project Execution &amp; Service Delivery
                 </p>
                 <h2 className="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-[#101D2C] tracking-[-0.02em]">
                   Structured 8-Stage Delivery Approach
@@ -496,10 +496,6 @@ export default function App() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-5 pt-4 border-t border-[#E6EEF6] text-xs text-[#4B6075] leading-relaxed">
-                  Corporate registration, tax clearance, and statutory permits are provided upon
-                  formal tender prequalification or vendor onboarding request.
-                </p>
               </div>
             </div>
           </div>
@@ -512,7 +508,7 @@ export default function App() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-6 space-y-4">
                 <p className="text-xs font-bold uppercase tracking-widest text-[#1F4E79]">
-                  Sections 1–4 · Corporate Identity
+                  Corporate Identity
                 </p>
                 <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-[#101D2C] tracking-[-0.02em]">
                   About {COMPANY_INFO.name}
@@ -637,7 +633,7 @@ export default function App() {
               <div className="lg:col-span-5 space-y-6">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-widest text-[#F4B41A]">
-                    Section 15 · Contact Information
+                    Contact Information
                   </p>
                   <h2 className="mt-2 font-display font-extrabold text-3xl sm:text-4xl tracking-[-0.02em]">
                     Partner With {COMPANY_INFO.shortName}
