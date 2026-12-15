@@ -48,6 +48,15 @@
     font-size: 16px;
   }
 
+  /* Ensure touch devices never auto-zoom into inputs even if utility text-sm is applied */
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+
   ::selection {
     background-color: #f4b41a;
     color: #0e1d30;
@@ -110,6 +119,19 @@ dialog.hetmas-dialog::backdrop {
 .hetmas-drawer-bottom-safe {
   padding-bottom: 1.5rem;
   padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.hetmas-drawer-top-safe {
+  padding-top: 1.5rem;
+  padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Fluid typography with static fallbacks for Android 5-9 (Chrome < 79 lacks clamp()) */

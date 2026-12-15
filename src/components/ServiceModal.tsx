@@ -77,7 +77,7 @@ export function ServiceModal({
         <div className="flex flex-col max-h-[88vh] max-h-[88dvh]">
           <div className="hetmas-hazard-bar h-1.5 w-full shrink-0" aria-hidden="true" />
 
-          <div className="px-6 py-5 border-b border-[#DCE6F0] flex items-start justify-between gap-4 bg-white">
+          <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-[#DCE6F0] flex items-start justify-between gap-4 bg-white">
             <div>
               <span className="font-mono-num inline-block text-xs font-semibold uppercase tracking-wider text-[#1F4E79] bg-[#E8F1FA] px-2.5 py-1 rounded-md">
                 Division {division.code}
@@ -94,13 +94,13 @@ export function ServiceModal({
               autoFocus
               onClick={() => dialogRef.current?.close()}
               aria-label="Close service details"
-              className="p-2 rounded-lg bg-[#EFF4FA] hover:bg-[#DCE7F3] text-[#101D2C] shrink-0 focus:outline focus:outline-2 focus:outline-[#1F4E79]"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-[#EFF4FA] hover:bg-[#DCE7F3] text-[#101D2C] shrink-0 focus:outline focus:outline-2 focus:outline-[#1F4E79]"
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="p-6 overflow-y-auto space-y-6">
+          <div className="p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-5 sm:space-y-6">
             <p className="text-[#2D4258] text-base leading-relaxed">{division.summary}</p>
 
             <div className="space-y-5">
@@ -138,7 +138,7 @@ export function ServiceModal({
             )}
           </div>
 
-          <div className="px-6 py-4 border-t border-[#DCE6F0] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+          <div className="px-4 sm:px-6 py-4 border-t border-[#DCE6F0] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}

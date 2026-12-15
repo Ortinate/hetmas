@@ -106,7 +106,7 @@ export default function App() {
                   <span>Incorporated {COMPANY_INFO.yearIncorporated} · Atuabo, Western Region</span>
                 </div>
 
-                <h1 className="mt-5 font-display font-extrabold text-3xl sm:text-5xl lg:text-[3.4rem] text-white tracking-[-0.03em] leading-[1.05] [text-wrap:balance]">
+                <h1 className="mt-5 font-display font-extrabold text-[1.75rem] min-[380px]:text-3xl sm:text-5xl lg:text-[3.4rem] text-white tracking-[-0.03em] leading-[1.06] [text-wrap:balance]">
                   Engineering Solutions. Industrial Support. Environmental Responsibility.
                 </h1>
 
@@ -114,10 +114,10 @@ export default function App() {
                   {COMPANY_INFO.positioning}
                 </p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3.5">
                   <a
                     href="#services"
-                    className="pressable hover-lift inline-flex items-center px-6 py-3.5 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] text-[#0E1D30] text-sm font-bold shadow-[0_14px_30px_-10px_rgba(6,13,22,0.6)]"
+                    className="pressable hover-lift w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] text-[#0E1D30] text-sm font-bold shadow-[0_14px_30px_-10px_rgba(6,13,22,0.6)]"
                   >
                     <span>Explore 18 Service Divisions</span>
                     <ArrowRight className="w-4 h-4 stroke-[2.25] ml-2" aria-hidden="true" />
@@ -125,29 +125,29 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => scrollToContact()}
-                    className="pressable inline-flex items-center px-6 py-3.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-semibold"
+                    className="pressable w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-semibold"
                   >
                     Request Quote / Tender
                   </button>
                 </div>
 
-                <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm text-[#DCEAF7]">
+                <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-[#DCEAF7]">
                   <a
                     href={COMPANY_INFO.phoneHref}
-                    className="inline-flex items-center hover:text-[#F4B41A] transition-colors font-medium"
+                    className="min-h-[44px] inline-flex items-center hover:text-[#F4B41A] transition-colors font-medium"
                   >
                     <Phone className="w-4 h-4 text-[#F4B41A] mr-2" aria-hidden="true" />
                     <span className="font-mono-num">{COMPANY_INFO.phoneDisplay}</span>
                   </a>
                   <a
                     href={`mailto:${COMPANY_INFO.email}`}
-                    className="inline-flex items-center hover:text-[#F4B41A] transition-colors font-medium"
+                    className="min-h-[44px] inline-flex items-center hover:text-[#F4B41A] transition-colors font-medium"
                   >
                     <Mail className="w-4 h-4 text-[#F4B41A] mr-2" aria-hidden="true" />
                     <span>{COMPANY_INFO.email}</span>
                   </a>
-                  <span className="inline-flex items-center text-[#A9C4DF]">
-                    <MapPin className="w-4 h-4 text-[#F4B41A] mr-2" aria-hidden="true" />
+                  <span className="min-h-[44px] inline-flex items-center text-[#A9C4DF]">
+                    <MapPin className="w-4 h-4 text-[#F4B41A] mr-2 shrink-0" aria-hidden="true" />
                     <span>{COMPANY_INFO.headOffice}</span>
                   </span>
                 </div>
@@ -201,11 +201,11 @@ export default function App() {
                     </div>
                   </dl>
 
-                  <div className="mt-5 pt-4 border-t border-[#DCE6F0] flex items-center justify-between text-xs text-[#4B6075]">
+                  <div className="mt-5 pt-4 border-t border-[#DCE6F0] flex flex-wrap items-center justify-between gap-2 text-xs text-[#4B6075]">
                     <span>Head Office: Atuabo, Ellembelle District</span>
                     <a
                       href="#about"
-                      className="font-semibold text-[#1F4E79] hover:text-[#0E1D30] underline underline-offset-2"
+                      className="inline-flex items-center min-h-[44px] -my-2 font-semibold text-[#1F4E79] hover:text-[#0E1D30] underline underline-offset-2"
                     >
                       Compliance &amp; Governance
                     </a>
@@ -249,7 +249,7 @@ export default function App() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search PSV, SMPP, rope access..."
-                    className="w-full min-h-[46px] pl-10 pr-4 py-2 rounded-xl bg-white border border-[#C7D6E6] text-sm text-[#101D2C] placeholder:text-[#6B7F94] focus:outline focus:outline-2 focus:outline-[#1F4E79]"
+                    className="w-full min-h-[46px] pl-10 pr-4 py-2 rounded-xl bg-white border border-[#C7D6E6] text-base sm:text-sm text-[#101D2C] placeholder:text-[#6B7F94] focus:outline focus:outline-2 focus:outline-[#1F4E79]"
                   />
                 </div>
               </search>
@@ -259,7 +259,7 @@ export default function App() {
             <div
               role="tablist"
               aria-label="Service discipline filters"
-              className="mt-8 flex flex-wrap gap-2"
+              className="mt-8 flex sm:flex-wrap overflow-x-auto sm:overflow-visible no-scrollbar gap-2 -mx-5 px-5 sm:mx-0 sm:px-0 pb-1"
             >
               {SERVICE_CLUSTERS.map((cluster) => {
                 const isActive = activeCluster === cluster.id;
@@ -270,7 +270,7 @@ export default function App() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveCluster(cluster.id)}
-                    className={`pressable px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors focus:outline focus:outline-2 focus:outline-[#1F4E79] ${
+                    className={`pressable shrink-0 whitespace-nowrap min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors focus:outline focus:outline-2 focus:outline-[#1F4E79] ${
                       isActive
                         ? 'bg-[#0E1D30] text-white shadow-sm'
                         : 'bg-white text-[#2D4258] border border-[#D4E1EE] hover:bg-[#E8F0F8]'
@@ -341,11 +341,11 @@ export default function App() {
                       </ul>
                     </div>
 
-                    <div className="mt-6 pt-4 border-t border-[#E6EEF6] flex items-center justify-between">
+                    <div className="mt-6 pt-3 border-t border-[#E6EEF6] flex items-center justify-between">
                       <button
                         type="button"
                         onClick={() => setSelectedDivision(division)}
-                        className="inline-flex items-center text-sm font-bold text-[#1F4E79] hover:text-[#0E1D30] focus:outline focus:outline-2 focus:outline-[#1F4E79] rounded"
+                        className="min-h-[44px] px-2 -mx-2 inline-flex items-center text-sm font-bold text-[#1F4E79] hover:text-[#0E1D30] focus:outline focus:outline-2 focus:outline-[#1F4E79] rounded"
                       >
                         <span>View Full Scope</span>
                         <ArrowRight className="w-4 h-4 ml-1.5" aria-hidden="true" />
@@ -353,7 +353,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => scrollToContact(division.title)}
-                        className="text-xs font-semibold text-[#4B6075] hover:text-[#101D2C] underline underline-offset-2"
+                        className="min-h-[44px] px-2 -mx-2 inline-flex items-center text-xs font-semibold text-[#4B6075] hover:text-[#101D2C] underline underline-offset-2"
                       >
                         Inquire
                       </button>

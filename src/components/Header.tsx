@@ -25,13 +25,19 @@ interface HeaderProps {
 
 export function Header({ menuOpen, onMenuOpenChange, onRequestQuote }: HeaderProps) {
   useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && menuOpen) {
+      if (e.key === 'Escape') {
         onMenuOpenChange(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [menuOpen, onMenuOpenChange]);
 
   return (
@@ -96,7 +102,7 @@ export function Header({ menuOpen, onMenuOpenChange, onRequestQuote }: HeaderPro
           />
           <aside
             aria-label="Mobile navigation"
-            className="hetmas-drawer-panel relative z-10 w-full max-w-xs h-full border-l border-white/15 flex flex-col justify-between p-6 overflow-y-auto"
+            className="hetmas-drawer-panel hetmas-drawer-top-safe relative z-10 w-full max-w-xs h-full border-l border-white/15 flex flex-col justify-between px-6 pb-6 overflow-y-auto overscroll-contain"
           >
             <div>
               <div className="flex items-center justify-between pb-5 border-b border-white/10">
@@ -107,7 +113,7 @@ export function Header({ menuOpen, onMenuOpenChange, onRequestQuote }: HeaderPro
                   type="button"
                   onClick={() => onMenuOpenChange(false)}
                   aria-label="Close navigation menu"
-                  className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white focus:outline focus:outline-2"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white focus:outline focus:outline-2"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -119,7 +125,7 @@ export function Header({ menuOpen, onMenuOpenChange, onRequestQuote }: HeaderPro
                     key={item.id}
                     href={item.href}
                     onClick={() => onMenuOpenChange(false)}
-                    className="px-4 py-3 rounded-lg text-base font-medium text-[#DCEAF7] hover:text-white hover:bg-white/10 transition-colors"
+                    className="min-h-[44px] flex items-center px-4 py-2.5 rounded-lg text-base font-medium text-[#DCEAF7] hover:text-white hover:bg-white/10 transition-colors"
                   >
                     {item.label}
                   </a>
