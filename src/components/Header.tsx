@@ -1,44 +1,68 @@
 import { useEffect, useRef } from 'react';
-import { ArrowRight, Mail, MapPin, Menu, Phone, X } from 'lucide-react';
+import { ArrowUpRight, Mail, MapPin, Menu, Phone, X } from 'lucide-react';
 import { COMPANY_INFO } from '../data/companyProfile';
+import { buildWhatsAppUrl } from '../lib/inquiryTransport';
+import { AppLink, navigate, type PageKey } from '../lib/router';
+import { HetmasMark } from './HetmasMark';
 
-export interface NavItem {
-  id: string;
+interface NavItem {
+  key: 'home' | 'services' | 'hseq' | 'about' | 'contact';
   label: string;
-  href: string;
+  to: string;
 }
 
-export const NAV_ITEMS: NavItem[] = [
-  { id: 'overview', label: 'Overview', href: '#overview' },
-  { id: 'services', label: 'Services', href: '#services' },
-  { id: 'industries', label: 'Industries', href: '#industries' },
-  { id: 'hseq', label: 'HSEQ & Delivery', href: '#hseq' },
-  { id: 'about', label: 'About', href: '#about' },
-  { id: 'contact', label: 'Contact', href: '#contact' },
+const NAV_ITEMS: NavItem[] = [
+  { key: 'home', label: 'Home', to: '/' },
+  { key: 'services', label: 'Services', to: '/services' },
+  { key: 'hseq', label: 'HSEQ', to: '/hseq' },
+  { key: 'about', label: 'About', to: '/about' },
+  { key: 'contact', label: 'Contact', to: '/contact' },
 ];
 
-interface HeaderProps {
+export interface HeaderProps {
+  currentPage: PageKey;
   menuOpen: boolean;
-  onMenuOpenChange: (open: boolean) => void;
-  onRequestQuote: () => void;
+  onOpenMenu: () => void;
+  onCloseMenu: () => void;
 }
 
-export function Header({ menuOpen, onMenuOpenChange, onRequestQuote }: HeaderProps) {
+function isNavActive(itemKey: NavItem['key'], currentPage: PageKey): boolean {
+  if (itemKey === 'services' && currentPage === 'service-detail') {
+    return true;
+  }
+  return itemKey === currentPage;
+}
+
+export function Header({ currentPage, menuOpen, onOpenMenu, onCloseMenu }: HeaderProps) {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const wasOpenRef = useRef(false);
+  const restoreFocusRef = useRef(false);
+
+  const handleDismissMenu = () => {
+    restoreFocusRef.current = true;
+    onCloseMenu();
+  };
+
+  const handleNavigateFromDrawer = () => {
+    restoreFocusRef.current = false;
+    onCloseMenu();
+  };
+
+  const whatsappUrl = buildWhatsAppUrl(
+    'Hello Hetmas Company Limited, I would like to request information about your services.'
+  );
 
   useEffect(() => {
     if (menuOpen) {
-      wasOpenRef.current = true;
       const prevOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
       closeButtonRef.current?.focus();
 
       const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          onMenuOpenChange(false);
+        if (e.key === 'Escape' || e.keyCode === 27) {
+          restoreFocusRef.current = true;
+          onCloseMenu();
           return;
         }
         if (e.key === 'Tab' && drawerRef.current) {
@@ -58,146 +82,178 @@ export function Header({ menuOpen, onMenuOpenChange, onRequestQuote }: HeaderPro
         }
       };
 
+      const onResize = () => {
+        if (window.innerWidth >= 1024) {
+          restoreFocusRef.current = false;
+          onCloseMenu();
+        }
+      };
+
       window.addEventListener('keydown', onKeyDown);
+      window.addEventListener('resize', onResize);
       return () => {
         document.body.style.overflow = prevOverflow;
         window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('resize', onResize);
       };
     }
 
-    if (wasOpenRef.current) {
-      wasOpenRef.current = false;
+    if (restoreFocusRef.current) {
+      restoreFocusRef.current = false;
       menuButtonRef.current?.focus();
     }
-  }, [menuOpen, onMenuOpenChange]);
+  }, [menuOpen, onCloseMenu]);
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0D1C2E]/90 backdrop-blur-md">
-        <div className="hetmas-header-safe max-w-7xl mx-auto flex items-center justify-between px-5 sm:px-8 lg:px-12 pb-4">
-          <a
-            href="#top"
-            className="inline-flex items-baseline rounded-md focus:outline focus:outline-2 focus:outline-offset-4"
+      <header className="sticky top-0 z-30 hetmas-header-glass border-b border-[#EBEBE8]">
+        <div className="hetmas-header-safe max-w-7xl mx-auto flex items-center justify-between pb-4 min-h-[72px]">
+          <AppLink
+            to="/"
+            aria-label="Hetmas Company Limited home"
+            className="min-h-[44px] inline-flex items-center rounded-md py-1 pr-2 -my-1 shrink-0"
           >
-            <span className="font-display text-white font-extrabold text-[22px] tracking-[0.04em] uppercase">
-              {COMPANY_INFO.shortName}
-            </span>
-            <span className="hidden sm:inline ml-2.5 text-xs font-medium tracking-[0.12em] uppercase text-[#A9C4DF]">
-              Company Limited
-            </span>
-          </a>
+            <HetmasMark variant="dark" />
+          </AppLink>
 
           <div className="flex items-center">
-            <nav aria-label="Primary" className="hidden lg:flex items-center mr-4">
-              {NAV_ITEMS.map((item) => (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  className="px-3 py-1.5 rounded-lg text-sm font-medium text-[#D6E6F5] hover:text-white hover:bg-white/10 transition-colors focus:outline focus:outline-2 focus:outline-offset-2"
-                >
-                  {item.label}
-                </a>
-              ))}
+            <nav aria-label="Primary" className="hidden lg:flex items-center mr-6">
+              {NAV_ITEMS.map((item, idx) => {
+                const active = isNavActive(item.key, currentPage);
+                return (
+                  <AppLink
+                    key={item.key}
+                    to={item.to}
+                    aria-current={active ? 'page' : undefined}
+                    className={`min-h-[44px] inline-flex items-center px-3 py-2 text-sm transition-colors rounded-md ${
+                      idx < NAV_ITEMS.length - 1 ? 'mr-1' : ''
+                    } ${
+                      active
+                        ? 'text-[#111315] font-semibold'
+                        : 'text-[#525866] hover:text-[#111315] font-medium'
+                    }`}
+                  >
+                    {item.label}
+                  </AppLink>
+                );
+              })}
             </nav>
 
             <button
               type="button"
-              onClick={onRequestQuote}
-              className="hidden sm:inline-flex min-h-[44px] pressable hover-lift items-center px-4 py-2 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] text-[#0E1D30] text-sm font-bold shadow-[0_10px_24px_-8px_rgba(6,13,22,0.55)] focus:outline focus:outline-2 focus:outline-offset-2"
+              onClick={() => navigate('/contact')}
+              className="hidden sm:inline-flex min-h-[44px] pressable items-center px-5 py-2.5 rounded-full bg-[#111315] hover:bg-[#2A2F36] text-[#FFFFFF] text-sm font-medium whitespace-nowrap"
             >
-              <span>Request Quote</span>
-              <ArrowRight className="w-4 h-4 stroke-[2.25] ml-1.5" aria-hidden="true" />
+              Get in touch
             </button>
 
             <button
               ref={menuButtonRef}
               type="button"
-              onClick={() => onMenuOpenChange(true)}
+              onClick={onOpenMenu}
               aria-label="Open navigation menu"
               aria-expanded={menuOpen}
-              className="lg:hidden ml-2.5 min-h-[44px] pressable inline-flex items-center px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-semibold focus:outline focus:outline-2 focus:outline-offset-2"
+              aria-controls="hetmas-mobile-drawer"
+              className="lg:hidden ml-3 min-h-[44px] pressable inline-flex items-center px-4 py-2 rounded-full border border-[#757D8A] bg-[#FFFFFF] hover:bg-[#F7F7F5] text-[#111315] text-sm font-medium"
             >
-              <Menu className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
+              <Menu className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="ml-2">Menu</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Mobile Navigation Drawer */}
       {menuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex justify-end">
+        <div className="fixed top-0 right-0 bottom-0 left-0 z-50 lg:hidden flex justify-end">
           <div
-            className="hetmas-drawer-backdrop fixed inset-0"
-            onClick={() => onMenuOpenChange(false)}
+            className="hetmas-drawer-backdrop fixed top-0 right-0 bottom-0 left-0"
+            onClick={handleDismissMenu}
             aria-hidden="true"
           />
           <aside
+            id="hetmas-mobile-drawer"
             ref={drawerRef}
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
-            className="hetmas-drawer-panel hetmas-drawer-top-safe relative z-10 w-full max-w-xs h-full border-l border-white/15 flex flex-col justify-between px-6 pb-6 overflow-y-auto overscroll-contain"
+            className="hetmas-drawer-panel hetmas-drawer-top-safe relative z-10 w-full max-w-sm h-full border-l border-[#EBEBE8] flex flex-col justify-between pl-6 overflow-y-auto"
           >
             <div>
-              <div className="flex items-center justify-between pb-5 border-b border-white/10">
-                <span className="font-display text-white font-extrabold text-lg tracking-[0.04em] uppercase">
-                  {COMPANY_INFO.shortName}
-                </span>
+              <div className="flex items-center justify-between pb-5 border-b border-[#EBEBE8]">
+                <HetmasMark variant="dark" />
                 <button
                   ref={closeButtonRef}
                   type="button"
-                  onClick={() => onMenuOpenChange(false)}
+                  onClick={handleDismissMenu}
                   aria-label="Close navigation menu"
-                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white focus:outline focus:outline-2"
+                  className="min-w-[44px] min-h-[44px] pressable flex items-center justify-center rounded-full border border-[#757D8A] bg-[#FFFFFF] hover:bg-[#F7F7F5] text-[#111315]"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
 
-              <nav aria-label="Mobile" className="mt-6 flex flex-col space-y-1.5">
-                {NAV_ITEMS.map((item) => (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    onClick={() => onMenuOpenChange(false)}
-                    className="min-h-[44px] flex items-center px-4 py-2.5 rounded-lg text-base font-medium text-[#DCEAF7] hover:text-white hover:bg-white/10 transition-colors"
-                  >
-                    {item.label}
-                  </a>
-                ))}
+              <nav aria-label="Mobile" className="mt-6 flex flex-col">
+                {NAV_ITEMS.map((item) => {
+                  const active = isNavActive(item.key, currentPage);
+                  return (
+                    <AppLink
+                      key={item.key}
+                      to={item.to}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={handleNavigateFromDrawer}
+                      className={`min-h-[52px] flex items-center py-3 border-b border-[#EBEBE8] text-[20px] tracking-[-0.02em] transition-colors ${
+                        active
+                          ? 'text-[#111315] font-semibold'
+                          : 'text-[#525866] hover:text-[#111315] font-medium'
+                      }`}
+                    >
+                      {item.label}
+                    </AppLink>
+                  );
+                })}
               </nav>
 
-              <button
-                type="button"
-                onClick={() => {
-                  onMenuOpenChange(false);
-                  onRequestQuote();
-                }}
-                className="mt-6 w-full pressable inline-flex items-center justify-center px-5 py-3 rounded-lg bg-[#F4B41A] hover:bg-[#E2A310] text-[#0E1D30] text-sm font-bold"
-              >
-                <span>Request a Quote</span>
-                <ArrowRight className="w-4 h-4 stroke-[2.25] ml-2" aria-hidden="true" />
-              </button>
+              <div className="mt-8">
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleNavigateFromDrawer();
+                    navigate('/contact');
+                  }}
+                  className="w-full min-h-[48px] pressable inline-flex items-center justify-center px-6 py-3 rounded-full bg-[#111315] hover:bg-[#2A2F36] text-[#FFFFFF] text-sm font-medium"
+                >
+                  Get in touch
+                </button>
+              </div>
             </div>
 
-            <div className="hetmas-drawer-bottom-safe pt-6 mt-6 border-t border-white/10 space-y-1 text-sm text-[#A9C4DF]">
+            <div className="hetmas-drawer-bottom-safe pt-6 mt-8 border-t border-[#EBEBE8] space-y-1 text-sm text-[#525866]">
               <a
                 href={COMPANY_INFO.phoneHref}
-                className="min-h-[44px] flex items-center hover:text-[#F4B41A] transition-colors"
+                className="min-h-[44px] flex items-center hover:text-[#111315] transition-colors"
               >
-                <Phone className="w-4 h-4 text-[#F4B41A] mr-2.5 shrink-0" aria-hidden="true" />
+                <Phone className="w-4 h-4 text-[#525866] mr-2.5 shrink-0" aria-hidden="true" />
                 <span className="font-mono-num">{COMPANY_INFO.phoneDisplay}</span>
               </a>
               <a
                 href={`mailto:${COMPANY_INFO.email}`}
-                className="min-h-[44px] flex items-center hover:text-[#F4B41A] transition-colors"
+                className="min-h-[44px] flex items-center hover:text-[#111315] transition-colors"
               >
-                <Mail className="w-4 h-4 text-[#F4B41A] mr-2.5 shrink-0" aria-hidden="true" />
+                <Mail className="w-4 h-4 text-[#525866] mr-2.5 shrink-0" aria-hidden="true" />
                 <span>{COMPANY_INFO.email}</span>
               </a>
-              <div className="flex items-start">
-                <MapPin className="w-4 h-4 text-[#F4B41A] mr-2.5 mt-0.5 shrink-0" aria-hidden="true" />
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={handleNavigateFromDrawer}
+                className="min-h-[44px] flex items-center text-[#1B4965] font-medium hover:underline underline-offset-4"
+              >
+                <span>WhatsApp Business</span>
+                <ArrowUpRight className="w-4 h-4 ml-1 shrink-0" aria-hidden="true" />
+              </a>
+              <div className="flex items-start pt-2 text-xs text-[#525866]">
+                <MapPin className="w-3.5 h-3.5 text-[#525866] mr-2 mt-0.5 shrink-0" aria-hidden="true" />
                 <span>{COMPANY_INFO.headOffice}</span>
               </div>
             </div>

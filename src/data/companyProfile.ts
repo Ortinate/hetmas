@@ -10,12 +10,15 @@ export interface ServiceSubSection {
   items: string[];
 }
 
+export type DivisionTrack = 'industrial' | 'commercial';
+
 export interface ServiceDivision {
   id: string;
   code: string;
   title: string;
   shortTitle: string;
   cluster: Exclude<ServiceClusterId, 'all'>;
+  track: DivisionTrack;
   summary: string;
   highlights: string[];
   subSections: ServiceSubSection[];
@@ -49,6 +52,8 @@ export const COMPANY_INFO = {
   phoneDisplay: '0244 207 992',
   phoneRaw: '0244207992',
   phoneHref: 'tel:+233244207992',
+  whatsappE164: '233244207992',
+  whatsappHref: 'https://wa.me/233244207992',
   email: 'info@hetmas.com',
   website: 'www.hetmas.com',
   vision:
@@ -116,6 +121,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Engineering, Construction, Maintenance and Technical Services',
     shortTitle: 'Engineering, Construction & Maintenance',
     cluster: 'engineering',
+    track: 'industrial',
     summary:
       'Civil, mechanical, electrical, auto-electrical and plumbing works alongside PSV/PRV inspection, overhaul, calibration, welding, fabrication and protective coating.',
     highlights: [
@@ -150,7 +156,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
         ],
       },
       {
-        title: 'Pressure Safety Valve (PSV) & PRV Services (Stages a–h)',
+        title: 'Pressure Safety Valve (PSV) Inspection, Servicing, Overhaul, Testing & Calibration',
         items: [
           'PSV inspection, condition assessment, corrosion/leakage & serial verification',
           'Safe isolation, depressurisation, dismantling, cleaning & dimensional checks',
@@ -186,6 +192,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Structural, Mechanical, Piping and Platework (SMPP) Services',
     shortTitle: 'SMPP Services',
     cluster: 'engineering',
+    track: 'industrial',
     summary:
       'Integrated structural steelwork, mechanical equipment installation, process piping and industrial platework including CIL tanks, vessels and suction piles.',
     highlights: [
@@ -236,6 +243,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Plant Shutdown, Turnaround, and Maintenance Services',
     shortTitle: 'Plant Shutdown & Turnaround',
     cluster: 'engineering',
+    track: 'industrial',
     summary:
       'End-to-end technical and operational support for planned plant shutdowns, turnaround programmes, equipment replacement and post-shutdown reinstatement.',
     highlights: [
@@ -270,6 +278,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Scaffolding, and Industrial Access Services',
     shortTitle: 'Scaffolding & Industrial Access',
     cluster: 'access-lifting',
+    track: 'industrial',
     summary:
       'Safe erection, dismantling, inspection coordination and access platform support for industrial construction, maintenance and shutdown operations.',
     highlights: [
@@ -299,6 +308,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Rope Access Services',
     shortTitle: 'Industrial Rope Access',
     cluster: 'access-lifting',
+    track: 'industrial',
     summary:
       'Specialist industrial rope access solutions for elevated, restricted and difficult-to-reach onshore and offshore structures.',
     highlights: [
@@ -327,6 +337,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Rigging and Lifting Operations',
     shortTitle: 'Rigging & Lifting Operations',
     cluster: 'access-lifting',
+    track: 'industrial',
     summary:
       'Safe movement, hoisting, positioning and installation of heavy industrial equipment, structural steel and project materials.',
     highlights: [
@@ -353,6 +364,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Tank Cleaning and Industrial Cleaning Services',
     shortTitle: 'Tank & Industrial Cleaning',
     cluster: 'access-lifting',
+    track: 'industrial',
     summary:
       'Specialist cleaning of storage tanks and industrial vessels, sludge and residue removal coordination, and confined-space work support.',
     highlights: [
@@ -379,6 +391,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Oil and Gas Industry Support Services',
     shortTitle: 'Oil & Gas Support Services',
     cluster: 'industrial-hseq',
+    track: 'industrial',
     summary:
       'Technical, operational and general support across upstream, midstream and downstream oil and gas operations.',
     highlights: [
@@ -405,6 +418,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Mining Support Services',
     shortTitle: 'Mining Support Services',
     cluster: 'industrial-hseq',
+    track: 'industrial',
     summary:
       'General technical, industrial, fabrication, environmental and operational support tailored to mining and mineral processing facilities.',
     highlights: [
@@ -430,6 +444,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Health, Safety, Environment and Quality (HSEQ) Consultancy',
     shortTitle: 'HSEQ Consultancy',
     cluster: 'industrial-hseq',
+    track: 'industrial',
     summary:
       'Advisory services in occupational health and safety, environmental management and ISO-aligned quality systems.',
     highlights: [
@@ -464,6 +479,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Portable Gas Detector Testing, Calibration and Maintenance Services',
     shortTitle: 'Gas Detector Calibration & Maintenance',
     cluster: 'industrial-hseq',
+    track: 'industrial',
     summary:
       'Functional testing, bump testing, sensor coordination and traceable calibration management for O2, H2S, CO and flammable/toxic gas monitors.',
     highlights: [
@@ -490,6 +506,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Waste Management and Environmental Services',
     shortTitle: 'Waste Management & Environmental',
     cluster: 'industrial-hseq',
+    track: 'industrial',
     summary:
       'Responsible solid and septic waste collection, segregation, recycling support, environmental sanitation and compliance coordination.',
     highlights: [
@@ -515,6 +532,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Haulage, Logistics, Transportation and Equipment Rentals',
     shortTitle: 'Haulage, Logistics & Rentals',
     cluster: 'logistics-commercial',
+    track: 'industrial',
     summary:
       'Reliable freight haulage, project mobilisation logistics, and commercial, heavy-duty and construction vehicle and equipment rentals.',
     highlights: [
@@ -545,6 +563,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Cleaning, Janitorial and Facility Management',
     shortTitle: 'Cleaning & Facility Management',
     cluster: 'logistics-commercial',
+    track: 'industrial',
     summary:
       'Comprehensive janitorial, commercial/industrial deep cleaning, building maintenance coordination, landscaping and commercial laundry services.',
     highlights: [
@@ -576,6 +595,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'General Supplies, Procurement, Import and Export',
     shortTitle: 'Procurement, Supplies & Trade',
     cluster: 'logistics-commercial',
+    track: 'industrial',
     summary:
       'Strategic sourcing, general merchant trading, PPE and industrial consumables supply, and import/export distribution.',
     highlights: [
@@ -600,6 +620,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Manpower Supply and Labour Hiring Services',
     shortTitle: 'Manpower Supply & Labour',
     cluster: 'logistics-commercial',
+    track: 'industrial',
     summary:
       'Project-based and ongoing deployment of skilled trades, certified technicians, shutdown crews and general operational personnel.',
     highlights: [
@@ -627,6 +648,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Mineral Water Production',
     shortTitle: 'Mineral Water Production',
     cluster: 'logistics-commercial',
+    track: 'commercial',
     summary:
       'Hygienic water processing, treatment, bottling, packaging, labelling and distribution of packaged drinking water.',
     highlights: [
@@ -653,6 +675,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
     title: 'Printing Press and Commercial Printing Services',
     shortTitle: 'Printing & Commercial Press',
     cluster: 'logistics-commercial',
+    track: 'commercial',
     summary:
       'Corporate, industrial and commercial printing including technical manuals, stationery, forms, registers, brochures and finishing.',
     highlights: [
@@ -778,3 +801,24 @@ export const REGULATORY_COMPLIANCE_ITEMS: string[] = [
   'ISO/IEC 17025 accredited laboratory coordination for calibration services',
   'Food safety, facility licensing and product registration for mineral water production',
 ];
+
+export const INDUSTRIAL_DIVISIONS: ServiceDivision[] = SERVICE_DIVISIONS.filter(
+  (division) => division.track === 'industrial'
+);
+
+export const COMMERCIAL_VENTURES: ServiceDivision[] = SERVICE_DIVISIONS.filter(
+  (division) => division.track === 'commercial'
+);
+
+export const QUALITY_ASSURANCE_ITEMS: string[] = [
+  'Pre-execution planning, ITP alignment and qualified personnel deployment',
+  'Inspection & quality control procedures with non-conformity corrective actions',
+  'Traceable calibration & test records (ISO/IEC 17025 accredited lab partners)',
+  'ISO 9001, ISO 14001 & ISO 45001 management system consultancy alignment',
+  'Structured handover, completion documentation & client feedback loops',
+];
+
+export function getDivisionBySlug(slug: string): ServiceDivision | undefined {
+  const normalized = slug.trim().toLowerCase();
+  return SERVICE_DIVISIONS.find((division) => division.id === normalized);
+}
