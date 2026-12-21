@@ -52,6 +52,10 @@ if (fs.existsSync(distHtmlPath) && fs.existsSync(distAssetsDir)) {
 
   check('dist/index.html emits legacy nomodule scripts', html.includes('nomodule'));
   check('dist/index.html contains <noscript> fallback', html.includes('<noscript>'));
+  check(
+    'dist/index.html has zero em/en dash punctuation',
+    !/[\u2014\u2013]|&(?:mdash|ndash);|&#(?:8212|8211|x2014|x2013);/i.test(html)
+  );
   check('dist CSS has zero CSS Color 4 rgb-slash syntax', !/rgb\(\s*\d+\s+\d+\s+\d+\s*\//.test(css));
   check('dist CSS has zero 8-digit hex colors', !/#[0-9a-fA-F]{8}\b/.test(css));
   check('dist CSS has zero display:grid / inline-grid', !/display\s*:\s*(?:inline-)?grid\b/.test(css));
@@ -117,6 +121,22 @@ let hasThickSideBorder = false;
 let hasMarkSvgIcon = false;
 let hasBrokenImageRef = false;
 let hasMobileOverflowGutter = false;
+let hasAiDashPunctuation = false;
+
+const copyAuditFiles = [
+  path.join(root, 'index.html'),
+  ...srcFiles,
+  ...walkFiles(path.join(root, 'api'), ['.ts']),
+];
+
+for (const file of copyAuditFiles) {
+  const rel = path.relative(root, file).replace(/\\/g, '/');
+  const content = fs.readFileSync(file, 'utf8');
+  if (/[\u2014\u2013]|&(?:mdash|ndash);|&#(?:8212|8211|x2014|x2013);|\\u201[34]/i.test(content)) {
+    hasAiDashPunctuation = true;
+    sourceHits.push(`em/en dash punctuation in ${rel}`);
+  }
+}
 
 for (const file of srcFiles) {
   const rel = path.relative(root, file).replace(/\\/g, '/');
@@ -186,6 +206,11 @@ check('Zero thick side-accent borders (border-l/r > 1px)', !hasThickSideBorder, 
 check('HetmasMark renders clean wordmark without logo icon', !hasMarkSvgIcon, sourceHits.join('; '));
 check('Zero removed AI image references in src/', !hasBrokenImageRef, sourceHits.join('; '));
 check('Zero unprefixed mobile overflow negative margins (-mx-6+)', !hasMobileOverflowGutter, sourceHits.join('; '));
+check(
+  'Zero em/en dash punctuation in index.html, src/, and api/',
+  !hasAiDashPunctuation,
+  sourceHits.filter((h) => h.startsWith('em/en dash')).join('; ')
+);
 check(
   'Zero docs/DOMAIN.md banned synonyms in src/',
   sourceHits.filter((h) => h.startsWith('banned synonym')).length === 0,

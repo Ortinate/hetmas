@@ -41,27 +41,27 @@ export default function App() {
     switch (route.page) {
       case 'home':
         document.title =
-          'Hetmas Company Limited — Engineering, Construction & Industrial Support';
+          'Hetmas Company Limited | Engineering, Construction & Industrial Support';
         break;
       case 'services':
-        document.title = 'Services — Hetmas Company Limited';
+        document.title = 'Services | Hetmas Company Limited';
         break;
       case 'service-detail':
         document.title = activeDivision
-          ? `${activeDivision.title} — Hetmas Company Limited`
-          : 'Page Not Found — Hetmas Company Limited';
+          ? `${activeDivision.title} | Hetmas Company Limited`
+          : 'Page Not Found | Hetmas Company Limited';
         break;
       case 'hseq':
-        document.title = 'HSEQ, Quality & Project Delivery — Hetmas Company Limited';
+        document.title = 'HSEQ, Quality & Project Delivery | Hetmas Company Limited';
         break;
       case 'about':
         document.title = 'About Hetmas Company Limited';
         break;
       case 'contact':
-        document.title = 'Contact & Technical Inquiries — Hetmas Company Limited';
+        document.title = 'Contact & Technical Inquiries | Hetmas Company Limited';
         break;
       default:
-        document.title = 'Page Not Found — Hetmas Company Limited';
+        document.title = 'Page Not Found | Hetmas Company Limited';
         break;
     }
   }, [route.page, activeDivision]);

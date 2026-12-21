@@ -111,6 +111,35 @@ test('companyProfile removes leaked (Stages a–h) wording and exports QA items 
   assert.equal(COMPANY_INFO.whatsappHref, 'https://wa.me/233244207992');
 });
 
+test('companyProfile copy contains zero em/en dashes or malformed title punctuation', () => {
+  const allStrings = [
+    COMPANY_INFO.tagline,
+    COMPANY_INFO.positioning,
+    COMPANY_INFO.motto,
+    COMPANY_INFO.vision,
+    COMPANY_INFO.mission,
+    ...COMPANY_INFO.overviewParagraphs,
+    ...QUALITY_ASSURANCE_ITEMS,
+    ...SERVICE_DIVISIONS.flatMap((d) => [
+      d.title,
+      d.shortTitle,
+      d.summary,
+      ...(d.complianceNote ? [d.complianceNote] : []),
+      ...d.highlights,
+      ...d.subSections.flatMap((s) => [s.title, ...s.items]),
+    ]),
+  ];
+
+  for (const text of allStrings) {
+    assert.equal(/[\u2014\u2013]/.test(text), false, `Found dash in: ${text}`);
+  }
+
+  assert.equal(
+    getDivisionBySlug('scaffolding-access')?.title,
+    'Scaffolding and Industrial Access Services'
+  );
+});
+
 test('parseRoute resolves all canonical paths, trailing slashes, queries, and fallback', () => {
   assert.equal(parseRoute('/').page, 'home');
   assert.equal(parseRoute('/services').page, 'services');

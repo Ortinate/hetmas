@@ -63,7 +63,7 @@ const MAX_MESSAGE_LENGTH = 5000;
 const UPSTREAM_TIMEOUT_MS = 10000;
 
 const UNCONFIGURED_MESSAGE =
-  'Online inquiry relay is awaiting mail key setup. Use the prefilled email or WhatsApp button below to reach Hetmas directly.';
+  'Direct web submission is currently unavailable. Use the prefilled email or WhatsApp button below to reach Hetmas directly.';
 
 function readString(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';

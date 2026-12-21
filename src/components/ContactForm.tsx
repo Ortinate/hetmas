@@ -301,9 +301,9 @@ export function ContactForm({ preselectedService }: ContactFormProps) {
               }`}
             >
               {isUnconfigured
-                ? 'Your inquiry was not sent automatically because the email relay is not configured on this environment. Send your prefilled details directly using email or WhatsApp below.'
+                ? 'Your inquiry was not sent automatically because direct web submission is currently unavailable. Send your prefilled details by email or WhatsApp below.'
                 : outcome.result.message ||
-                  'A network issue prevented delivery. Your inquiry was not sent—use either option below to dispatch your prefilled details directly.'}
+                  'A network issue prevented delivery. Your inquiry was not sent. Use either option below to send your prefilled details directly.'}
             </p>
           </div>
         </div>
@@ -540,14 +540,14 @@ export function ContactForm({ preselectedService }: ContactFormProps) {
             <optgroup label="Industrial & Engineering">
               {INDUSTRIAL_DIVISIONS.map((div) => (
                 <option key={div.id} value={div.title}>
-                  {div.code} — {div.shortTitle}
+                  {div.code} - {div.shortTitle}
                 </option>
               ))}
             </optgroup>
             <optgroup label="Commercial Ventures">
               {COMMERCIAL_VENTURES.map((div) => (
                 <option key={div.id} value={div.title}>
-                  {div.code} — {div.shortTitle}
+                  {div.code} - {div.shortTitle}
                 </option>
               ))}
             </optgroup>

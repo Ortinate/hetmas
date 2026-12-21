@@ -24,10 +24,10 @@ export type InquiryResult =
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const UNCONFIGURED_FALLBACK_MESSAGE =
-  'Online inquiry relay is awaiting mail key setup. Use the prefilled email or WhatsApp button below to reach Hetmas directly.';
+  'Direct web submission is currently unavailable. Use the prefilled email or WhatsApp button below to reach Hetmas directly.';
 
 const NETWORK_FALLBACK_MESSAGE =
-  'Unable to reach the online inquiry relay. Please use the prefilled email or WhatsApp button below to reach Hetmas directly.';
+  'Unable to reach the inquiry server. Please use the prefilled email or WhatsApp button below to reach Hetmas directly.';
 
 export function validateFormValues(
   values: FormValues

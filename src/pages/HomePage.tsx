@@ -91,7 +91,7 @@ export function HomePage() {
 
               <p className="mt-6 text-base sm:text-lg text-[#525866] leading-relaxed max-w-xl hetmas-body-pretty">
                 Multidisciplinary engineering, SMPP fabrication, plant turnarounds, HSEQ, and
-                logistics &mdash; operating from Atuabo since {COMPANY_INFO.yearIncorporated}.
+                logistics. Operating from Atuabo since {COMPANY_INFO.yearIncorporated}.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center">
@@ -135,7 +135,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Capabilities — Unboxed Editorial Hairline Rows */}
+      {/* Capabilities - Unboxed Editorial Hairline Rows */}
       <section className="bg-[#FFFFFF] py-20 lg:py-28 border-t border-[#EBEBE8]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-12 sm:mb-14">
@@ -276,7 +276,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Industries Served — Asymmetric Editorial Directory */}
+      {/* Industries Served - Asymmetric Editorial Directory */}
       <section className="bg-[#FFFFFF] py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col lg:flex-row lg:items-start">

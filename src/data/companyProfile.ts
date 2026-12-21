@@ -63,7 +63,7 @@ export const COMPANY_INFO = {
   overviewParagraphs: [
     'HETMAS COMPANY LIMITED is a multidisciplinary company incorporated in 2019 and operating from Atuabo, Ghana. The company provides a broad range of engineering, construction, industrial, environmental, logistics, procurement, facility management, manpower and general commercial services to clients across various sectors of the economy.',
     'Our technical operations span civil, mechanical and electrical engineering works, structural, mechanical, piping and platework (SMPP) services, welding and fabrication, industrial blasting and protective coating, plant shutdown and turnaround support, scaffolding, rope access, rigging and lifting, and tank cleaning for the oil and gas, mining, energy, construction and manufacturing industries.',
-    'Through an integrated service portfolio—including HSEQ consultancy, portable gas detector testing and calibration coordination, waste management, haulage and equipment rentals, procurement, and facility management—we deliver cost-effective solutions tailored to the technical, operational and commercial requirements of our clients.',
+    'Through an integrated service portfolio including HSEQ consultancy, portable gas detector testing and calibration coordination, waste management, haulage and equipment rentals, procurement, and facility management, we deliver cost-effective solutions tailored to the technical, operational and commercial requirements of our clients.',
   ],
 };
 
@@ -240,7 +240,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
   {
     id: 'plant-shutdown',
     code: '5.3',
-    title: 'Plant Shutdown, Turnaround, and Maintenance Services',
+    title: 'Plant Shutdown, Turnaround and Maintenance Services',
     shortTitle: 'Plant Shutdown & Turnaround',
     cluster: 'engineering',
     track: 'industrial',
@@ -275,7 +275,7 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
   {
     id: 'scaffolding-access',
     code: '5.4',
-    title: 'Scaffolding, and Industrial Access Services',
+    title: 'Scaffolding and Industrial Access Services',
     shortTitle: 'Scaffolding & Industrial Access',
     cluster: 'access-lifting',
     track: 'industrial',
